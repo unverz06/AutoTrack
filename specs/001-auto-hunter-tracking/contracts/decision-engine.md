@@ -27,12 +27,12 @@ Contrat entre `modules/logic.lua` (pur) et ses appelants (`controller.lua`, `sel
 
 ## `ns.Logic.DecideRestore(ctx) -> result`
 
-- **Entrée** : `{ enabled, paused, preCombatSpellID, restoreCancelled, activeSpellID, available }`.
+- **Entrée** : `{ enabled, preCombatSpellID, restoreCancelled, activeSpellID, available }` (pas de `paused` : la pause par touche ne concerne pas la restauration, FR-022).
 - **Sortie** : même forme que `Decide`.
 
 | # | Condition | Résultat |
 |---|---|---|
-| 1 | `enabled == false` ou `paused == true` | none / `disabled` ou `paused` |
+| 1 | `enabled == false` | none / `disabled` |
 | 2 | `restoreCancelled` | none / `manual-change` |
 | 3 | `preCombatSpellID == nil` | none / `no-snapshot` |
 | 4 | `preCombatSpellID` absent de `available` | none / `unavailable` |

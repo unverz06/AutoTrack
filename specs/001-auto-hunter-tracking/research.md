@@ -12,6 +12,7 @@ Sources : warcraft.wiki.gg (API / Event / pages de sorts) et la branche `forever
 - **Rationale**: Les anciennes globales (`SetTracking`, `GetTrackingInfo` retournant plusieurs valeurs) sont des API Classic ; Forever expose la version `C_Minimap`.
 - **Alternatives**: `CastSpellByName("Track Beasts")` — rejetée : protégée (`CastSpellByName` est restreinte depuis 2.0.1) et dépendante de la langue.
 - **À valider en jeu**: que `SetTracking` fonctionne en combat sur Forever (confirmé par l'expérience du propriétaire du projet, pas par une source écrite).
+- **Repli si O2 échoue**: si le jeu refuse ou ignore `SetTracking` en combat, l'addon ne force rien : il garde son comportement hors combat, applique le changement à `PLAYER_REGEN_ENABLED`, et la spec (FR-004) est à revoir avec le propriétaire avant de continuer.
 
 ## R2 — Pistages de chasseur disponibles sur Forever
 
@@ -44,7 +45,7 @@ Sources : warcraft.wiki.gg (API / Event / pages de sorts) et la branche `forever
 
 ## R4 — Événements
 
-- **Decision**: `PLAYER_TARGET_CHANGED` (changement de cible, y compris perte), `PLAYER_REGEN_DISABLED` (début de combat), `PLAYER_REGEN_ENABLED` (fin de combat), `MINIMAP_UPDATE_TRACKING` (changement de pistage), `PLAYER_ENTERING_WORLD`, `SPELLS_CHANGED`, `TRAIT_CONFIG_UPDATED` / `PLAYER_TALENT_UPDATE` (talents).
+- **Decision**: `PLAYER_TARGET_CHANGED` (changement de cible, y compris perte), `PLAYER_REGEN_DISABLED` (début de combat), `PLAYER_REGEN_ENABLED` (fin de combat), `MINIMAP_UPDATE_TRACKING` (changement de pistage), `PLAYER_ENTERING_WORLD`, `SPELLS_CHANGED`. Les événements de talent (`TRAIT_CONFIG_UPDATED`, `PLAYER_TALENT_UPDATE`) ne sont pas utilisés : `HasTalent()` est recalculée à chaque évaluation, sans cache.
 - **Statut**: Vérifié — chacun est présent dans la documentation `forever` et/ou le wiki.
 - **Rationale**: Aucun `OnUpdate` (principe constitution : réagir aux événements). `PLAYER_REGEN_DISABLED` se déclenche au début du combat, avant tout changement de notre part : c'est le bon moment pour mémoriser le pistage d'avant combat (FR-022) et réévaluer la cible (FR-023).
 - **À valider en jeu**: que `MINIMAP_UPDATE_TRACKING` se déclenche aussi pour un changement fait par `SetTracking` depuis un addon. Le wiki ne décrit que le menu de la minimap. L'addon doit donc comparer l'état réel (`GetTrackingInfo`) à celui qu'il attend, sans dépendre de cet événement seul.
@@ -65,7 +66,7 @@ Sources : warcraft.wiki.gg (API / Event / pages de sorts) et la branche `forever
 
 ## R7 — Délai global et coût du changement
 
-- **Decision**: Aucun délai artificiel entre deux changements en jeu normal. `/at test` attend 0,3 s entre deux étapes pour laisser le jeu appliquer le changement.
+- **Decision**: Aucun délai artificiel entre deux changements en jeu normal. `/at test` relit le pistage actif toutes les 0,1 s après chaque changement, jusqu'à obtenir l'attendu ou 1 s au maximum, avec `C_Timer.After` (pas d'`OnUpdate`, et pas de dépendance à l'événement `MINIMAP_UPDATE_TRACKING`, point O2).
 - **Statut**: Les pages wiki Forever des 7 sorts ne mentionnent aucun temps de recharge (alors que les versions Wrath indiquent 1,5 s). À valider en jeu.
 
 ## R8 — Cadre d'addon (TOC, options, commandes)
@@ -78,6 +79,19 @@ Sources : warcraft.wiki.gg (API / Event / pages de sorts) et la branche `forever
 - **Decision**: Tests en jeu uniquement (décision du propriétaire du projet). Aucun Lua installé hors du client, aucun harnais de mocks. `Decide` et `DecideRestore` restent des fonctions pures pour être vérifiées proprement par `/at test` : phase 1 « logique » (tous les cas de `TestCases`, y compris récolte, combat et restauration, sans changer de pistage) puis phase 2 « réelle » (changements effectifs de pistage).
 - **Rationale**: Les points ouverts O1 à O4 ne sont de toute façon vérifiables que dans le client ; un harnais hors jeu ne les couvrirait pas et ajouterait une dépendance (principe II).
 - **Contrepartie**: les erreurs de syntaxe ne sont détectées qu'au chargement ; `/console scriptErrors 1` est obligatoire pendant le développement.
+
+## R10 — Autres API utilisées
+
+- **Statut**: Vérifié dans la branche `forever` de `wow-ui-source`.
+
+| API | Usage | Source |
+|---|---|---|
+| `UnitExists(unit)`, `UnitClass(unit)` | existence de la cible, classe du joueur | `UnitDocumentation.lua` |
+| `IsShiftKeyDown()`, `IsControlKeyDown()`, `IsAltKeyDown()` | touches de pause | `InputDocumentation.lua` |
+| `C_Timer.After(seconds, callback)` | relectures de `/at test` | `UITimerDocumentation.lua` |
+| `GetLocale()` | choix de la locale | `LocaleDocumentation.lua` |
+| `Settings.RegisterVerticalLayoutCategory`, `Settings.RegisterAddOnSetting`, `Settings.CreateCheckbox` | panneau d'options | `Blizzard_Settings_Shared/Blizzard_Settings.lua` |
+| `SLASH_<NOM>1`, `SlashCmdList` | commande `/at` | usage standard, présent dans l'UI Forever (`PaperDollFrame.lua`) |
 
 ## Points ouverts (à traiter à l'implémentation)
 

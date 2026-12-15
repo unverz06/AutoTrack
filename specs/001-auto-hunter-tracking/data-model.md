@@ -51,7 +51,7 @@ Validation : à `ADDON_LOADED`, les clés manquantes sont ajoutées depuis `ns.d
 | `inCombat` | booléen, tenu à jour par `PLAYER_REGEN_DISABLED/ENABLED`, initialisé à `PLAYER_ENTERING_WORLD` |
 | `preCombatSpellID` | `spellID` du pistage « sort » actif au début du combat, ou `nil` s'il n'y en avait pas |
 | `restoreCancelled` | vrai si le joueur a changé de pistage pendant le combat |
-| `lastAppliedSpellID` | dernier pistage appliqué par l'addon, pour distinguer changement manuel et changement de l'addon |
+| `lastAppliedSpellID` | dernier pistage « sort » appliqué par l'addon, pour distinguer changement manuel et changement de l'addon ; réinitialisé à `preCombatSpellID` au début de chaque combat |
 | `testRunning` | vrai pendant `/at test` (empêche un second lancement) |
 
 ## Instantané d'entrée de `Decide`

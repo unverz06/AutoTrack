@@ -122,6 +122,7 @@ En tant que joueur, je saisis `/at test` et l'addon simule, l'un après l'autre,
 - Combat commencé sur une cible déjà sélectionnée : le pistage est évalué pour cette cible dès le début du combat.
 - Pistage actif avant le combat : mémorisé au début du combat, avant tout changement par l'addon ; restauré à la fin du combat. S'il n'y avait aucun pistage, ou si le pistage n'est plus disponible, le pistage actuel est gardé.
 - Le joueur change lui-même de pistage pendant le combat : la restauration de fin de combat est annulée.
+- Pause par touche maintenue au moment où le combat se termine : le pistage d'avant combat est tout de même rétabli ; `/at off` pendant le combat suspend la restauration.
 - Hors combat, un pistage de chasseur actif est remplacé normalement ; seul un pistage de récolte est protégé.
 - Cible qui change d'attitude (par exemple une créature neutre qui devient hostile) : le pistage n'est réévalué qu'au prochain changement de cible.
 - Commande `/at` inconnue ou sans argument valide : une courte aide indique `/at on`, `/at off` et `/at test`, sans modifier l'état de l'addon.
@@ -149,21 +150,21 @@ En tant que joueur, je saisis `/at test` et l'addon simule, l'un après l'autre,
 - **FR-008**: L'addon DOIT respecter un changement manuel de pistage jusqu'au prochain changement de cible pertinent, et ne jamais réagir en boucle sans événement de ciblage.
 - **FR-009**: Le joueur DOIT pouvoir activer l'addon avec la commande `/at on` et le désactiver avec `/at off`. Chaque commande affiche une ligne de confirmation, et l'état est conservé entre les sessions.
 - **FR-009b**: Une commande `/at` invalide DOIT afficher une courte aide (`/at on`, `/at off`, `/at test`) sans changer l'état de l'addon.
-- **FR-015**: Le joueur DOIT pouvoir lancer `/at test` pour exécuter une suite de tests intégrée, sans cible réelle, qui simule chaque type de créature.
-- **FR-016**: Pour chaque type simulé, le test DOIT appliquer la même logique de décision que l'addon en jeu, changer réellement le pistage lorsqu'un pistage utile existe, puis afficher une ligne de résultat : réussi, pistage non disponible ou échec.
-- **FR-017**: Le test DOIT aussi simuler les types sans pistage utile et les cibles amicales, et vérifier que le pistage reste inchangé.
-- **FR-018**: À la fin, le test DOIT afficher un récapitulatif (réussis, non disponibles, échecs) et rétablir le pistage que le joueur avait avant le test.
-- **FR-019**: Le test DOIT être refusé en combat, ne pas être relancé pendant qu'il tourne, et s'arrêter proprement si le joueur change de pistage ou entre en combat.
-- **FR-020**: Le test DOIT s'exécuter même si l'addon est désactivé ou en pause, sans modifier cet état.
-- **FR-021**: Hors combat, l'addon DOIT conserver un pistage de récolte actif (tout pistage qui n'est pas un pistage de chasseur : Minerai, Herbes, Trésors…) ; en combat, il DOIT le remplacer si la cible a un pistage utile.
-- **FR-022**: L'addon DOIT mémoriser le pistage actif au début du combat, avant tout changement de sa part, et le rétablir à la fin du combat, sauf si le joueur a changé de pistage lui-même pendant le combat.
-- **FR-023**: L'addon DOIT évaluer la cible actuelle dès le début d'un combat, même sans nouveau ciblage.
-- **FR-024**: L'addon DOIT ignorer les cibles mortes et conserver le pistage actuel.
 - **FR-010**: Le joueur DOIT pouvoir choisir une ou plusieurs touches (Maj, Ctrl, Alt) qui mettent l'addon en pause tant qu'elles sont maintenues.
 - **FR-011**: Le joueur DOIT pouvoir activer ou désactiver un message de chat unique à chaque changement de pistage ; par défaut, ce message est désactivé.
 - **FR-012**: Les réglages du joueur DOIVENT être conservés d'une session à l'autre.
 - **FR-013**: Tous les textes visibles par le joueur DOIVENT être disponibles en anglais et en français.
 - **FR-014**: L'addon DOIT supporter le client Classic Era / Forever.
+- **FR-015**: Le joueur DOIT pouvoir lancer `/at test` pour exécuter une suite de tests intégrée, sans cible réelle, qui simule chaque type de créature.
+- **FR-016**: Pour chaque type simulé, le test DOIT appliquer la même logique de décision que l'addon en jeu, changer réellement le pistage lorsqu'un pistage utile existe, puis afficher une ligne de résultat : réussi, pistage non disponible ou échec. Le test DOIT aussi vérifier, sans changer le pistage, les règles de protection de la récolte, de remplacement en combat et de restauration, et en afficher le bilan.
+- **FR-017**: Le test DOIT aussi simuler les types sans pistage utile et les cibles amicales, et vérifier que le pistage reste inchangé.
+- **FR-018**: À la fin, le test DOIT afficher un récapitulatif (réussis, non disponibles, échecs) et rétablir le pistage que le joueur avait avant le test.
+- **FR-019**: Le test DOIT être refusé en combat, ne pas être relancé pendant qu'il tourne, et s'arrêter proprement si le joueur change de pistage ou entre en combat.
+- **FR-020**: Le test DOIT s'exécuter même si l'addon est désactivé ou en pause, sans modifier cet état.
+- **FR-021**: Hors combat, l'addon DOIT conserver un pistage de récolte actif (tout pistage qui n'est pas un pistage de chasseur : Minerai, Herbes, Trésors…) ; en combat, il DOIT le remplacer si la cible a un pistage utile.
+- **FR-022**: L'addon DOIT mémoriser le pistage actif au début du combat, avant tout changement de sa part, et le rétablir à la fin du combat, sauf si le joueur a changé de pistage lui-même pendant le combat. La restauration est suspendue si l'addon est désactivé par `/at off` ; elle n'est pas affectée par la pause par touche, qui ne concerne que les changements de pistage déclenchés par le ciblage.
+- **FR-023**: L'addon DOIT évaluer la cible actuelle dès le début d'un combat, même sans nouveau ciblage.
+- **FR-024**: L'addon DOIT ignorer les cibles mortes et conserver le pistage actuel.
 
 ### Key Entities
 

@@ -100,7 +100,7 @@ locale/
 6. Hors combat et pistage de récolte actif → ne rien faire.
 7. Sinon → activer le pistage voulu.
 
-`DecideRestore` : à la fin du combat, rétablir le pistage mémorisé au début du combat, sauf si l'addon est inactif ou en pause, si rien n'avait été mémorisé, s'il n'est plus disponible, s'il est déjà actif, ou si le joueur a changé de pistage lui-même pendant le combat.
+`DecideRestore` : à la fin du combat, rétablir le pistage mémorisé au début du combat, sauf si l'addon est désactivé par `/at off` (la pause par touche est ignorée, FR-022), si rien n'avait été mémorisé, s'il n'est plus disponible, s'il est déjà actif, ou si le joueur a changé de pistage lui-même pendant le combat.
 
 ### Mémorisation et changement manuel
 
@@ -108,7 +108,7 @@ Au début du combat, l'adaptateur mémorise le `spellID` du pistage « sort » a
 
 ### `/at test`
 
-Phase 1 « logique » : tous les cas de `TestCases` passent dans `Decide` / `DecideRestore`, sans toucher au pistage du joueur. Phase 2 « réelle » : pour chaque type de créature (7 avec pistage, 7 sans) puis une cible amicale et une cible morte simulées, le test construit un instantané fictif, appelle la même `Decide`, applique réellement le résultat avec `SetTracking`, attend 0,3 s (`C_Timer.After`), relit le pistage actif et affiche une ligne : réussi, indisponible ou échec. Il mémorise le pistage de départ, le rétablit en fin de test, refuse de démarrer en combat, ignore l'état activé ou en pause, et s'arrête si le joueur change de pistage ou entre en combat. Comme il n'y a pas de tests hors jeu, c'est le garde-fou principal de la logique.
+Phase 1 « logique » : tous les cas de `TestCases` passent dans `Decide` / `DecideRestore`, sans toucher au pistage du joueur. Phase 2 « réelle » : pour chaque type de créature (7 avec pistage, 7 sans) puis une cible amicale et une cible morte simulées, le test construit un instantané fictif, appelle la même `Decide`, applique réellement le résultat avec `SetTracking`, relit le pistage actif toutes les 0,1 s (`C_Timer.After`, 1 s au maximum, sans `OnUpdate`) jusqu'à obtenir l'attendu et affiche une ligne : réussi, indisponible ou échec. Il construit son instantané avec `enabled = true`, `paused = false`, `inCombat = false` et sans pistage de récolte actif, pour ignorer l'état activé ou en pause. Il mémorise le pistage de départ (ou « aucun ») et le rétablit en fin de test, avec `ns.Tracking.Clear()` si c'était « aucun » ; il refuse de démarrer en combat, et s'arrête si le joueur change de pistage ou entre en combat. Comme il n'y a pas de tests hors jeu, c'est le garde-fou principal de la logique.
 
 ### Réglages (`AutoTrackDB`)
 
