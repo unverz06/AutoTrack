@@ -59,7 +59,7 @@ Sources : warcraft.wiki.gg (API / Event / pages de sorts) et la branche `forever
 
 ## R6 — Pistage de récolte et état « un seul pistage »
 
-- **Decision**: Est un « pistage de récolte » tout pistage dont `type == "spell"` et dont le `spellID` n'est pas l'un des 7 pistages de chasseur. Les filtres statiques (`type` ≠ `"spell"` : points d'intérêt de quêtes, banquiers, etc.) sont toujours ignorés.
+- **Decision**: Est un « pistage de récolte » tout pistage qui a un `spellID` (champ nilable de `GetTrackingInfo`) et dont le `spellID` n'est pas l'un des 7 pistages de chasseur. Les filtres statiques de la minimap (points d'intérêt de quêtes, banquiers, etc.) n'ont pas de `spellID` et sont toujours ignorés. L'implémentation s'appuie sur la présence du `spellID` plutôt que sur la valeur du champ `type`, dont les valeurs exactes ne sont pas documentées pour Forever.
 - **Statut**: Vérifié pour la structure de `GetTrackingInfo` ; wiki : « Only one form of tracking can be active at a time » sur les sorts de pistage Forever.
 - **Rationale**: Évite de traiter un filtre de minimap comme un pistage à protéger.
 - **À valider en jeu**: que changer vers un pistage de chasseur désactive bien le pistage de récolte actif. Par sécurité, l'adaptateur désactive explicitement tout autre pistage « sort » actif après activation du pistage voulu.
@@ -86,7 +86,7 @@ Sources : warcraft.wiki.gg (API / Event / pages de sorts) et la branche `forever
 
 | API | Usage | Source |
 |---|---|---|
-| `UnitExists(unit)`, `UnitClass(unit)` | existence de la cible, classe du joueur | `UnitDocumentation.lua` |
+| `UnitExists(unit)`, `UnitClass(unit)`, `UnitAffectingCombat(unit)` | existence de la cible, classe du joueur, état de combat au chargement | `UnitDocumentation.lua` |
 | `IsShiftKeyDown()`, `IsControlKeyDown()`, `IsAltKeyDown()` | touches de pause | `InputDocumentation.lua` |
 | `C_Timer.After(seconds, callback)` | relectures de `/at test` | `UITimerDocumentation.lua` |
 | `GetLocale()` | choix de la locale | `LocaleDocumentation.lua` |

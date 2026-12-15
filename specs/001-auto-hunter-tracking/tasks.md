@@ -126,11 +126,11 @@
 
 ## Phase 8: Polish & transversal
 
-- [ ] T035 [P] Mettre à jour `README.md` : description, installation, commandes `/at on`, `/at off`, `/at test`, options
-- [ ] T036 [P] Créer `CHANGELOG.md` avec la version 0.1.0 (la version est lue par le workflow de release)
-- [ ] T037 [P] Adapter `.github/workflows/release-master.yml` : remplacer `AutoQuests` par `AutoTrack`, lire la version dans `AutoTrack.toc`, packager `AutoTrack.toc`, `core.lua`, `data.lua`, `options.lua`, `slash.lua`, `modules` et `locale`
+- [x] T035 [P] Mettre à jour `README.md` : description, installation, commandes `/at on`, `/at off`, `/at test`, options
+- [x] T036 [P] Créer `CHANGELOG.md` avec la version 0.1.0 (la version est lue par le workflow de release)
+- [x] T037 [P] Adapter `.github/workflows/release-master.yml` : remplacer `AutoQuests` par `AutoTrack`, lire la version dans `AutoTrack.toc`, packager `AutoTrack.toc`, `core.lua`, `data.lua`, `options.lua`, `slash.lua`, `modules` et `locale`
 - [ ] T038 Retirer le repli de `HasTalent()` dans `modules/eligibility.lua` une fois les identifiants du talent renseignés (dépend de T010)
-- [ ] T039 Relecture du code : aucun global accidentel, aucun `print` de débogage, aucune API non listée dans `research.md`, aucun `OnUpdate`, textes présents en enUS et frFR
+- [x] T039 Relecture du code : aucun global accidentel, aucun `print` de débogage, aucune API non listée dans `research.md`, aucun `OnUpdate`, textes présents en enUS et frFR
 - [ ] T040 Validation finale : toute la checklist du [quickstart](./quickstart.md), puis une session de jeu de 30 minutes avec combats et changements de cible rapides sans erreur Lua ni message parasite (SC-003)
 
 ---

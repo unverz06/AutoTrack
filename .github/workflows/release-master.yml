@@ -5,7 +5,7 @@ on:
     branches:
       - master
     paths:
-      - AutoQuests.toc
+      - AutoTrack.toc
       - CHANGELOG.md
   workflow_dispatch:
 
@@ -28,9 +28,9 @@ jobs:
       - name: Get version from TOC
         id: version
         run: |
-          version=$(sed -nE 's/^## Version:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+)[[:space:]]*$/\1/p' AutoQuests.toc | head -n 1)
+          version=$(sed -nE 's/^## Version:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+)[[:space:]]*$/\1/p' AutoTrack.toc | head -n 1)
           if [ -z "$version" ]; then
-            echo "::error::Version not found in AutoQuests.toc"
+            echo "::error::Version not found in AutoTrack.toc"
             exit 1
           fi
           echo "version=${version}" >> "$GITHUB_OUTPUT"
@@ -68,9 +68,9 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          mkdir AutoQuests
-          cp -r AutoQuests.toc main.lua locale Icons AutoQuests/
-          zip -r "AutoQuests-${VERSION}.zip" AutoQuests
+          mkdir AutoTrack
+          cp -r AutoTrack.toc core.lua data.lua options.lua slash.lua modules locale AutoTrack/
+          zip -r "AutoTrack-${VERSION}.zip" AutoTrack
 
       - name: Create Release
         if: steps.exists.outputs.exists == 'false'
@@ -78,7 +78,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          gh release create "$VERSION" "AutoQuests-${VERSION}.zip" \
+          gh release create "$VERSION" "AutoTrack-${VERSION}.zip" \
             --target "$GITHUB_SHA" \
             --title "$VERSION" \
             --notes-file release_notes.md
