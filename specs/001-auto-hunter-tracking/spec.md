@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: User description: "L'addon est destiné au joueur chasseur qui possède le talent « +5 % de dégâts selon le pistage ». Le joueur doit changer de pistage selon le type de créature, ce qui est complexe car il existe 8 pistages différents. L'addon récupère le type de la créature ciblée et active automatiquement le pistage le plus intéressant pour obtenir les 5 % de dégâts. Si aucun pistage n'est utile, on garde le pistage actuel. L'addon doit aussi réagir aux changements de cible en combat."
+**Input**: User description: "L'addon est destiné au joueur chasseur qui possède le talent « +5 % de dégâts selon le pistage ». Le joueur doit changer de pistage selon le type de créature, ce qui est complexe car il existe plusieurs pistages différents. L'addon récupère le type de la créature ciblée et active automatiquement le pistage le plus intéressant pour obtenir les 5 % de dégâts. Si aucun pistage n'est utile, on garde le pistage actuel. L'addon doit aussi réagir aux changements de cible en combat."
 
 ## Clarifications
 
@@ -15,7 +15,7 @@
 - Q: Quand un pistage de récolte (Minerai, Herbes, Trésors…) est actif et que la cible a un pistage utile, doit-il être remplacé ? → A: Seulement en combat ; hors combat, le pistage de récolte est respecté.
 - Q: À la fin d'un combat, vers quel pistage revenir ? → A: Vers le pistage qui était actif juste avant le combat (récolte ou chasseur, par exemple Humanoïdes pour repérer les joueurs ennemis en PvP).
 - Q: Cible morte (cadavre) : changer de pistage ? → A: Non, la cible morte est ignorée et le pistage actuel est gardé.
-- Fait vérifié (wiki) : le talent est « Improved Tracking » (Survie) ; il ne s'applique qu'à 7 pistages (Bêtes, Démons, Draconiens, Élémentaires, Géants, Humanoïdes, Morts-vivants) ; un seul pistage est actif à la fois.
+- Fait vérifié (wiki) : le talent est « Improved Tracking » (Survie) ; il s'applique aux 7 pistages de chasseur de Forever (Bêtes, Démons, Draconiens, Élémentaires, Géants, Humanoïdes, Morts-vivants). Le pistage « Cachés » n'existe pas sur Forever.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -122,7 +122,7 @@ En tant que joueur, je saisis `/at test` et l'addon simule, l'un après l'autre,
 - Combat commencé sur une cible déjà sélectionnée : le pistage est évalué pour cette cible dès le début du combat.
 - Pistage actif avant le combat : mémorisé au début du combat, avant tout changement par l'addon ; restauré à la fin du combat. S'il n'y avait aucun pistage, ou si le pistage n'est plus disponible, le pistage actuel est gardé.
 - Le joueur change lui-même de pistage pendant le combat : la restauration de fin de combat est annulée.
-- Hors combat, un pistage de chasseur actif (y compris « Cachés ») est remplacé normalement ; seul un pistage de récolte est protégé.
+- Hors combat, un pistage de chasseur actif est remplacé normalement ; seul un pistage de récolte est protégé.
 - Cible qui change d'attitude (par exemple une créature neutre qui devient hostile) : le pistage n'est réévalué qu'au prochain changement de cible.
 - Commande `/at` inconnue ou sans argument valide : une courte aide indique `/at on`, `/at off` et `/at test`, sans modifier l'état de l'addon.
 - `/at test` lancé par un personnage qui n'est pas chasseur ou n'a pas le talent : le test indique que le personnage n'est pas éligible et ne change rien.
@@ -168,7 +168,7 @@ En tant que joueur, je saisis `/at test` et l'addon simule, l'un après l'autre,
 ### Key Entities
 
 - **Type de créature**: catégorie de la cible (bête, humanoïde, mort-vivant, démon, élémentaire, géant, draconien, etc.).
-- **Pistage**: mode de détection, un seul actif à la fois. Les pistages de chasseur sont au nombre de 8 ; sept donnent le bonus du talent pour un type précis. Les autres pistages (Minerai, Herbes, Trésors…) sont des pistages de récolte.
+- **Pistage**: mode de détection. Les pistages de chasseur sont au nombre de 7 sur Forever (Bêtes, Démons, Draconiens, Élémentaires, Géants, Humanoïdes, Morts-vivants) et donnent chacun le bonus du talent pour un type précis. Les autres pistages de type sort (Minerai, Herbes, Trésors…) sont des pistages de récolte.
 - **Pistage avant combat**: pistage actif au début d'un combat, rétabli à la fin du combat.
 - **Règle de correspondance**: association entre un type de créature et le pistage qui donne le bonus de 5 %, ou absence de pistage utile pour ce type.
 - **Attitude de la cible**: hostile, neutre ou amicale ; seules les cibles hostiles et neutres sont prises en compte.
@@ -193,7 +193,7 @@ En tant que joueur, je saisis `/at test` et l'addon simule, l'un après l'autre,
 ## Assumptions
 
 - Le client visé est Classic Era / Forever ; Retail est hors périmètre.
-- Le chasseur dispose de 8 pistages : Bêtes, Humanoïdes, Morts-vivants, Démons, Élémentaires, Géants, Draconiens et Cachés. Sept donnent le bonus du talent « Improved Tracking » ; « Cachés » n'en fait pas partie et n'est jamais choisi automatiquement. Les identifiants et noms localisés sont à vérifier au plan.
+- Le chasseur dispose de 7 pistages de créature sur Forever : Bêtes, Humanoïdes, Morts-vivants, Démons, Élémentaires, Géants et Draconiens. Tous donnent le bonus du talent « Improved Tracking ». Le pistage « Cachés » existe en Classic mais pas sur Forever (vérifié sur le wiki) ; il est donc hors périmètre.
 - La présence du talent « Improved Tracking » (Survie, 5 rangs ; 5 % au rang 5), quel que soit son rang, suffit à activer l'addon.
 - Le talent n'apporte son bonus que pour le pistage actif correspondant au type de la cible ; aucune autre mécanique n'est gérée.
 - L'addon agit uniquement sur un événement de changement de cible, jamais en continu.
