@@ -8,6 +8,15 @@
 
 **Input**: User description: "L'addon est destiné au joueur chasseur qui possède le talent « +5 % de dégâts selon le pistage ». Le joueur doit changer de pistage selon le type de créature, ce qui est complexe car il existe 8 pistages différents. L'addon récupère le type de la créature ciblée et active automatiquement le pistage le plus intéressant pour obtenir les 5 % de dégâts. Si aucun pistage n'est utile, on garde le pistage actuel. L'addon doit aussi réagir aux changements de cible en combat."
 
+## Clarifications
+
+### Session 2026-12-15
+
+- Q: Quand un pistage de récolte (Minerai, Herbes, Trésors…) est actif et que la cible a un pistage utile, doit-il être remplacé ? → A: Seulement en combat ; hors combat, le pistage de récolte est respecté.
+- Q: À la fin d'un combat, vers quel pistage revenir ? → A: Vers le pistage qui était actif juste avant le combat (récolte ou chasseur, par exemple Humanoïdes pour repérer les joueurs ennemis en PvP).
+- Q: Cible morte (cadavre) : changer de pistage ? → A: Non, la cible morte est ignorée et le pistage actuel est gardé.
+- Fait vérifié (wiki) : le talent est « Improved Tracking » (Survie) ; il ne s'applique qu'à 7 pistages (Bêtes, Démons, Draconiens, Élémentaires, Géants, Humanoïdes, Morts-vivants) ; un seul pistage est actif à la fois.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Le pistage suit ma cible (Priority: P1)
@@ -39,12 +48,16 @@ En tant que chasseur, quand je change de cible pendant un combat (par exemple en
 
 1. **Given** un chasseur en combat avec le pistage « Humanoïdes », **When** il cible une bête, **Then** le pistage « Bêtes » devient actif.
 2. **Given** un chasseur en combat, **When** il change de cible plusieurs fois rapidement, **Then** le pistage final correspond à la dernière cible et le jeu n'affiche aucune erreur.
+3. **Given** un chasseur avec le pistage « Minerai » actif et une cible hostile déjà sélectionnée, **When** le combat commence, **Then** le pistage correspondant au type de cette cible devient actif sans nouveau ciblage.
+4. **Given** un combat commencé avec le pistage « Minerai » actif et remplacé pendant le combat, **When** le combat se termine, **Then** le pistage « Minerai » redevient actif.
+5. **Given** un combat commencé avec le pistage « Humanoïdes » actif et remplacé par « Bêtes » pendant le combat, **When** le combat se termine, **Then** le pistage « Humanoïdes » redevient actif.
+6. **Given** un combat pendant lequel le joueur a changé lui-même de pistage, **When** le combat se termine, **Then** son choix manuel est conservé et rien n'est restauré.
 
 ---
 
 ### User Story 3 - Garder le pistage quand rien n'est utile (Priority: P2)
 
-En tant que chasseur, quand je cible une créature pour laquelle aucun pistage ne donne de bonus (mécanique, bestiole, totem, etc.), ou une cible non hostile et non neutre (PNJ amical, joueur ou membre du groupe ami), mon pistage actuel reste en place, pour ne pas perdre un pistage choisi volontairement (par exemple Minerai ou Herbes).
+En tant que chasseur, quand je cible une créature pour laquelle aucun pistage ne donne de bonus (mécanique, bestiole, totem, etc.), une cible morte, ou une cible non hostile et non neutre (PNJ amical, joueur ou membre du groupe ami), mon pistage actuel reste en place. Hors combat, mon pistage de récolte (Minerai, Herbes, Trésors…) est aussi respecté, car je l'ai choisi volontairement.
 
 **Why this priority**: Évite les changements inutiles ou gênants, mais n'est pas indispensable au premier usage.
 
@@ -56,6 +69,8 @@ En tant que chasseur, quand je cible une créature pour laquelle aucun pistage n
 2. **Given** un pistage actif, **When** le chasseur n'a aucune cible, **Then** le pistage reste inchangé.
 3. **Given** le pistage « Bêtes » actif, **When** le chasseur cible un PNJ amical de type humanoïde, **Then** « Bêtes » reste actif.
 4. **Given** le pistage « Bêtes » actif, **When** le chasseur cible une créature neutre de type mort-vivant, **Then** le pistage « Morts-vivants » devient actif.
+5. **Given** le pistage « Minerai » actif et le chasseur hors combat, **When** il cible une bête hostile, **Then** « Minerai » reste actif.
+6. **Given** le pistage « Bêtes » actif, **When** le chasseur cible un cadavre de mort-vivant, **Then** « Bêtes » reste actif.
 
 ---
 
@@ -103,6 +118,11 @@ En tant que joueur, je saisis `/at test` et l'addon simule, l'un après l'autre,
 - Cible dont le type est inconnu ou non spécifié : le pistage actuel est gardé.
 - Cible amicale (PNJ ami, joueur ami, membre du groupe ou du raid, soi-même) : ignorée, le pistage actuel est gardé, même si son type a un pistage utile.
 - Cible neutre : traitée comme une cible hostile.
+- Cible morte : ignorée, le pistage actuel est gardé.
+- Combat commencé sur une cible déjà sélectionnée : le pistage est évalué pour cette cible dès le début du combat.
+- Pistage actif avant le combat : mémorisé au début du combat, avant tout changement par l'addon ; restauré à la fin du combat. S'il n'y avait aucun pistage, ou si le pistage n'est plus disponible, le pistage actuel est gardé.
+- Le joueur change lui-même de pistage pendant le combat : la restauration de fin de combat est annulée.
+- Hors combat, un pistage de chasseur actif (y compris « Cachés ») est remplacé normalement ; seul un pistage de récolte est protégé.
 - Cible qui change d'attitude (par exemple une créature neutre qui devient hostile) : le pistage n'est réévalué qu'au prochain changement de cible.
 - Commande `/at` inconnue ou sans argument valide : une courte aide indique `/at on`, `/at off` et `/at test`, sans modifier l'état de l'addon.
 - `/at test` lancé par un personnage qui n'est pas chasseur ou n'a pas le talent : le test indique que le personnage n'est pas éligible et ne change rien.
@@ -118,12 +138,12 @@ En tant que joueur, je saisis `/at test` et l'addon simule, l'un après l'autre,
 ### Functional Requirements
 
 - **FR-001**: L'addon DOIT détecter le type de la créature actuellement ciblée à chaque changement de cible.
-- **FR-002**: L'addon DOIT activer le pistage correspondant au type de la cible lorsqu'un pistage donne le bonus de dégâts du talent pour ce type, uniquement si la cible est neutre ou hostile.
+- **FR-002**: L'addon DOIT activer le pistage correspondant au type de la cible lorsqu'un pistage donne le bonus de dégâts du talent pour ce type, uniquement si la cible est neutre ou hostile et vivante.
 - **FR-002b**: L'addon DOIT ignorer toute cible amicale (PNJ ami, joueur ami, membre du groupe ou du raid, soi-même) et conserver le pistage actuel.
 - **FR-003**: L'addon DOIT conserver le pistage actuel lorsque la cible n'a aucun pistage utile, n'existe pas, ou que son type est inconnu.
 - **FR-004**: L'addon DOIT réagir aux changements de cible aussi bien hors combat qu'en combat.
 - **FR-004b**: L'addon DOIT fonctionner de la même manière en monde ouvert, en donjon, en raid et en champ de bataille.
-- **FR-005**: L'addon DOIT rester inactif et silencieux si le personnage n'est pas un chasseur ou n'a pas le talent concerné.
+- **FR-005**: L'addon DOIT rester inactif et silencieux si le personnage n'est pas un chasseur ou n'a pas le talent « Improved Tracking ».
 - **FR-006**: L'addon DOIT ne pas changer le pistage lorsque celui-ci correspond déjà au type de la cible.
 - **FR-007**: L'addon DOIT conserver le pistage actuel si le pistage voulu n'est pas disponible pour le personnage.
 - **FR-008**: L'addon DOIT respecter un changement manuel de pistage jusqu'au prochain changement de cible pertinent, et ne jamais réagir en boucle sans événement de ciblage.
@@ -135,6 +155,10 @@ En tant que joueur, je saisis `/at test` et l'addon simule, l'un après l'autre,
 - **FR-018**: À la fin, le test DOIT afficher un récapitulatif (réussis, non disponibles, échecs) et rétablir le pistage que le joueur avait avant le test.
 - **FR-019**: Le test DOIT être refusé en combat, ne pas être relancé pendant qu'il tourne, et s'arrêter proprement si le joueur change de pistage ou entre en combat.
 - **FR-020**: Le test DOIT s'exécuter même si l'addon est désactivé ou en pause, sans modifier cet état.
+- **FR-021**: Hors combat, l'addon DOIT conserver un pistage de récolte actif (tout pistage qui n'est pas un pistage de chasseur : Minerai, Herbes, Trésors…) ; en combat, il DOIT le remplacer si la cible a un pistage utile.
+- **FR-022**: L'addon DOIT mémoriser le pistage actif au début du combat, avant tout changement de sa part, et le rétablir à la fin du combat, sauf si le joueur a changé de pistage lui-même pendant le combat.
+- **FR-023**: L'addon DOIT évaluer la cible actuelle dès le début d'un combat, même sans nouveau ciblage.
+- **FR-024**: L'addon DOIT ignorer les cibles mortes et conserver le pistage actuel.
 - **FR-010**: Le joueur DOIT pouvoir choisir une ou plusieurs touches (Maj, Ctrl, Alt) qui mettent l'addon en pause tant qu'elles sont maintenues.
 - **FR-011**: Le joueur DOIT pouvoir activer ou désactiver un message de chat unique à chaque changement de pistage ; par défaut, ce message est désactivé.
 - **FR-012**: Les réglages du joueur DOIVENT être conservés d'une session à l'autre.
@@ -144,7 +168,8 @@ En tant que joueur, je saisis `/at test` et l'addon simule, l'un après l'autre,
 ### Key Entities
 
 - **Type de créature**: catégorie de la cible (bête, humanoïde, mort-vivant, démon, élémentaire, géant, draconien, etc.).
-- **Pistage**: mode de détection du chasseur, un seul actif à la fois ; certains donnent le bonus de dégâts pour un type précis.
+- **Pistage**: mode de détection, un seul actif à la fois. Les pistages de chasseur sont au nombre de 8 ; sept donnent le bonus du talent pour un type précis. Les autres pistages (Minerai, Herbes, Trésors…) sont des pistages de récolte.
+- **Pistage avant combat**: pistage actif au début d'un combat, rétabli à la fin du combat.
 - **Règle de correspondance**: association entre un type de créature et le pistage qui donne le bonus de 5 %, ou absence de pistage utile pour ce type.
 - **Attitude de la cible**: hostile, neutre ou amicale ; seules les cibles hostiles et neutres sont prises en compte.
 - **Réglages du joueur**: addon actif ou non (commandes `/at on` et `/at off`), touches de pause, affichage du message.
@@ -162,12 +187,14 @@ En tant que joueur, je saisis `/at test` et l'addon simule, l'un après l'autre,
 - **SC-007**: Sur les cibles amicales, le pistage du joueur est conservé dans 100 % des cas.
 - **SC-008**: `/at test` parcourt tous les types de créature et affiche son récapitulatif en moins de 30 secondes, sans erreur Lua.
 - **SC-009**: Après `/at test`, le pistage du joueur est identique à celui qu'il avait avant le test dans 100 % des cas.
+- **SC-010**: À la fin d'un combat, le pistage d'avant combat est rétabli en moins de 2 secondes dans 100 % des cas où le joueur n'a pas changé de pistage lui-même.
+- **SC-011**: Hors combat, un pistage de récolte actif n'est jamais remplacé par l'addon.
 
 ## Assumptions
 
 - Le client visé est Classic Era / Forever ; Retail est hors périmètre.
-- Les 8 pistages du chasseur sont : Bêtes, Humanoïdes, Morts-vivants, Démons, Élémentaires, Géants, Draconiens et Cachés ; « Cachés » ne correspond à aucun type de créature, l'addon ne le sélectionne donc jamais automatiquement. La liste exacte reste à vérifier à l'étape de planification.
-- La présence du talent, quel que soit son rang, suffit à activer l'addon.
+- Le chasseur dispose de 8 pistages : Bêtes, Humanoïdes, Morts-vivants, Démons, Élémentaires, Géants, Draconiens et Cachés. Sept donnent le bonus du talent « Improved Tracking » ; « Cachés » n'en fait pas partie et n'est jamais choisi automatiquement. Les identifiants et noms localisés sont à vérifier au plan.
+- La présence du talent « Improved Tracking » (Survie, 5 rangs ; 5 % au rang 5), quel que soit son rang, suffit à activer l'addon.
 - Le talent n'apporte son bonus que pour le pistage actif correspondant au type de la cible ; aucune autre mécanique n'est gérée.
 - L'addon agit uniquement sur un événement de changement de cible, jamais en continu.
 - Le changement de pistage par un addon est possible en combat sur le client visé (confirmé par le propriétaire du projet) ; les détails techniques sont à valider à l'étape de planification.
@@ -177,4 +204,4 @@ En tant que joueur, je saisis `/at test` et l'addon simule, l'un après l'autre,
 - `/at test` est un outil de vérification en jeu pour la V1 : il simule les types de créature sans cible réelle et change réellement le pistage. Les tests automatisés hors du jeu pour la logique de décision relèvent du plan (constitution, principe VII).
 - Les messages de `/at test` s'affichent toujours dans le chat, indépendamment de l'option de message de changement de pistage.
 - Le test attend un court délai entre deux changements de pistage pour que le jeu les prenne en compte, d'où une durée de quelques secondes.
-- Le pistage « actuel » inclut les pistages non chasseur (Minerai, Herbes, etc.), qui sont donc remplacés dès qu'une cible a un pistage utile.
+- Le pistage « actuel » peut être un pistage de chasseur ou de récolte ; seul le pistage de récolte est protégé hors combat (voir FR-021).

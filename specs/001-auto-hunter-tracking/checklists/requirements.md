@@ -31,5 +31,6 @@
 
 ## Notes
 
-- Points à confirmer à l'étape `/speckit-plan` : liste exacte des 8 pistages en Classic Era / Forever, nom du talent, et comportement du changement de pistage en combat.
-- Prêt pour `/speckit-clarify` (facultatif) ou `/speckit-plan`.
+- Confirmé via le wiki : talent « Improved Tracking », 7 pistages concernés. Reste à vérifier au plan : identifiants des sorts de pistage en Forever, et comportement du changement de pistage en combat.
+- Clarifications du 2026-12-15 intégrées (pistage de récolte, restauration après combat, cibles mortes).
+- Prêt pour `/speckit-plan`.
