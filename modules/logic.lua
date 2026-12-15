@@ -27,6 +27,20 @@ function Logic.Decide(ctx)
 
     local active = ctx.active or {}
     if active.hunterSpellID == wanted then return None("already-active") end
+    -- A gathering tracking chosen by the player is only replaced during a combat.
+    if not ctx.inCombat and active.gatheringSpellID then return None("gathering-protected") end
 
     return { kind = "switch", spellID = wanted, reason = "switch" }
+end
+
+-- ctx = { enabled, preCombatSpellID, restoreCancelled, activeSpellID, available }
+-- The pause keys do not apply to the restoration (FR-022).
+function Logic.DecideRestore(ctx)
+    if not ctx.enabled then return None("disabled") end
+    if ctx.restoreCancelled then return None("manual-change") end
+    if ctx.preCombatSpellID == nil then return None("no-snapshot") end
+    if not (ctx.available and ctx.available[ctx.preCombatSpellID]) then return None("unavailable") end
+    if ctx.activeSpellID == ctx.preCombatSpellID then return None("already-active") end
+
+    return { kind = "switch", spellID = ctx.preCombatSpellID, reason = "restore" }
 end

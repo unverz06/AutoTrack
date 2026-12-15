@@ -28,6 +28,31 @@ end
 
 ns.On("PLAYER_TARGET_CHANGED", Controller.Evaluate)
 
+-- The tracking that was active at the start of a combat is remembered before the addon
+-- changes anything, then the target that is already selected is evaluated.
+ns.On("PLAYER_REGEN_DISABLED", function()
+    if not ns.db or ns.state.testRunning then return end
+    ns.Tracking.SnapshotPreCombat()
+    Controller.Evaluate()
+end)
+
+ns.On("PLAYER_REGEN_ENABLED", function()
+    if not ns.db or ns.state.testRunning then return end
+
+    local snapshot = ns.Tracking.GetSnapshot()
+    local result = ns.Logic.DecideRestore({
+        enabled = ns.db.enabled,
+        preCombatSpellID = ns.state.preCombatSpellID,
+        restoreCancelled = ns.state.restoreCancelled,
+        activeSpellID = snapshot.active.hunterSpellID or snapshot.active.gatheringSpellID,
+        available = snapshot.available,
+    })
+    if result.kind == "switch" then
+        ns.Tracking.Apply(result.spellID)
+    end
+    ns.Tracking.ClearSnapshot()
+end)
+
 -- The tracking list is only readable once the spellbook is loaded, so the target that is
 -- already selected after a login or a reload is evaluated when the list has been rebuilt.
 ns.Tracking.OnRefreshed = Controller.Evaluate

@@ -101,6 +101,15 @@ function Tracking.ClearSnapshot()
     ns.state.restoreCancelled = false
 end
 
+-- A change of the tracking that the addon did not make, during a combat, is a manual choice
+-- of the player: the end-of-combat restoration is cancelled.
+ns.On("MINIMAP_UPDATE_TRACKING", function()
+    if applying or not ns.state.inCombat or ns.state.testRunning then return end
+    if Tracking.GetActiveSpellID() ~= ns.state.lastAppliedSpellID then
+        ns.state.restoreCancelled = true
+    end
+end)
+
 local function Refresh()
     if Tracking.OnRefreshed then
         Tracking.OnRefreshed()
