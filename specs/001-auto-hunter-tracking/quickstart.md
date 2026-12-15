@@ -18,8 +18,20 @@ Puis dans le jeu : `/console scriptErrors 1` (pour afficher toute erreur Lua) et
 | Point | Commande / action | À noter |
 |---|---|---|
 | O4 TOC | `/dump (select(4, GetBuildInfo()))` | valeur pour `## Interface:` |
-| O1 talent | relever l'identifiant du talent « Improved Tracking » (procédure dans la tâche dédiée) | renseigner `ImprovedTrackingSpellIDs` dans `data.lua` |
+| O1 talent | relever l'identifiant du talent « Improved Tracking » (procédure ci-dessous) | renseigner `ImprovedTrackingSpellIDs` dans `data.lua` |
 | R6 pistage unique | activer Minerai puis, via le menu, un pistage de chasseur | l'ancien est-il désactivé ? |
+
+### Relever l'identifiant du talent (O1)
+
+À faire sur un chasseur qui a appris « Improved Tracking » (Survie). Les API utilisées sont celles de la documentation Forever (`C_ClassTalents`, `C_Traits`, `C_Spell`) ; si une ligne renvoie une erreur, la noter telle quelle. Coller les trois lignes l'une après l'autre dans le chat (chacune tient dans la limite de 255 caractères) :
+
+```text
+/run C=C_ClassTalents.GetActiveConfigID()ATS={}
+/run for _,t in ipairs(C_Traits.GetConfigInfo(C).treeIDs)do for _,n in ipairs(C_Traits.GetTreeNodes(t))do for _,e in ipairs(C_Traits.GetNodeInfo(C,n).entryIDs)do tinsert(ATS,e)end end end
+/run for _,e in ipairs(ATS)do local s=C_Traits.GetDefinitionInfo(C_Traits.GetEntryInfo(C,e).definitionID).spellID local n=(s and C_Spell.GetSpellName(s)or""):lower()if n:find("track")or n:find("pistage")then print(s,n)end end
+```
+
+Le chat liste les talents dont le nom contient « track » ou « pistage » : repérer « Improved Tracking » (ou son nom français) et noter son identifiant. Vérifier ensuite qu'il sert bien à détecter le talent : `/run print(C_SpellBook.IsSpellKnown(ID))` doit afficher `true` avec le talent appris, `false` sans (si ce n'est pas le cas, le dire : la détection devra passer par les rangs `C_Traits`).
 
 ## 3. Checklist en jeu (chasseur avec le talent)
 
