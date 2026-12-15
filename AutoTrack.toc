@@ -16,3 +16,4 @@ modules\logic.lua
 modules\target.lua
 modules\tracking.lua
 modules\eligibility.lua
+modules\controller.lua
