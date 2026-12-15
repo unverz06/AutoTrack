@@ -1,0 +1,18 @@
+## Interface: 16001
+## Title: AutoTrack
+## Notes: Automatically switches the hunter tracking to match the creature type of your target (Improved Tracking bonus).
+## Notes-frFR: Change automatiquement le pistage du chasseur selon le type de créature de la cible (bonus d'Improved Tracking).
+## Author: unverz06
+## Version: 0.1.0
+## SavedVariables: AutoTrackDB
+## Category: Miscellaneous
+## Category-frFR: Divers
+
+locale\enUS.lua
+locale\frFR.lua
+data.lua
+core.lua
+modules\logic.lua
+modules\target.lua
+modules\tracking.lua
+modules\eligibility.lua

@@ -21,6 +21,7 @@ sync_all() {
     rsync -rt --delete --delete-excluded \
       --exclude='.git/' --exclude='.github/' --exclude='.vscode/' --exclude='.other/' \
       --exclude='.gitignore' --exclude='*.sh' --exclude='*.code-workspace' \
+      --exclude='specs/' --exclude='.specify/' --exclude='old-exemple/' \
       --exclude='old-main.lua' --exclude='README.md' --exclude='CHANGELOG.md' \
       "$SRC_DIR/" "$addons_dir/$ADDON_NAME/"
     echo "Synchronisé -> $addons_dir/$ADDON_NAME"
