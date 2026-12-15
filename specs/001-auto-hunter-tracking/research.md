@@ -1,0 +1,88 @@
+# Research: Pistage automatique du chasseur
+
+**Date**: 2026-12-15 | **Spec**: [spec.md](./spec.md)
+
+Sources : warcraft.wiki.gg (API / Event / pages de sorts) et la branche `forever` de `Gethe/wow-ui-source` (build 1.60.1, 71427). Forever s'appelle « Camelot » dans le code Blizzard. Statut : **Vérifié** = lu dans une source ; **À valider en jeu** = non démontrable hors client.
+
+## R1 — API de pistage sur Forever
+
+- **Decision**: Utiliser `C_Minimap.GetNumTrackingTypes()`, `C_Minimap.GetTrackingInfo(index)` et `C_Minimap.SetTracking(index, enabled)`.
+- **Statut**: Vérifié (`MinimapDocumentation.lua` de la branche `forever`). Forever charge le menu de pistage Retail (`Mainline/Minimap.lua`) et ses réglages appellent déjà `C_Minimap.SetTracking(filterIndex, value)` (`Camelot/InterfaceOverrides.lua`).
+- **Détails**: `GetTrackingInfo` renvoie une table `{ name, texture, active, type, subType, spellID }`. `SetTracking` n'est pas marquée protégée dans la documentation.
+- **Rationale**: Les anciennes globales (`SetTracking`, `GetTrackingInfo` retournant plusieurs valeurs) sont des API Classic ; Forever expose la version `C_Minimap`.
+- **Alternatives**: `CastSpellByName("Track Beasts")` — rejetée : protégée (`CastSpellByName` est restreinte depuis 2.0.1) et dépendante de la langue.
+- **À valider en jeu**: que `SetTracking` fonctionne en combat sur Forever (confirmé par l'expérience du propriétaire du projet, pas par une source écrite).
+
+## R2 — Pistages de chasseur disponibles sur Forever
+
+- **Decision**: 7 pistages, identifiés par `spellID` (indépendant de la langue). « Track Hidden » n'a pas de version Forever sur le wiki : hors périmètre.
+- **Statut**: Vérifié (liens `Elinks-spell ... sub=forever` des pages wiki).
+
+| Type de créature (`UnitCreatureType` id) | Pistage | spellID |
+|---|---|---|
+| 1 Beast | Track Beasts | 1494 |
+| 2 Dragonkin | Track Dragonkin | 19879 |
+| 3 Demon | Track Demons | 19878 |
+| 4 Elemental | Track Elementals | 19880 |
+| 5 Giant | Track Giants | 19882 |
+| 6 Undead | Track Undead | 19884 |
+| 7 Humanoid | Track Humanoids | 19883 |
+
+- **Rationale**: Les identifiants numériques évitent toute dépendance aux noms localisés (principe VI de la constitution). L'index dans la liste de pistage change selon les sorts connus : il est donc recalculé en cherchant le `spellID` dans `GetTrackingInfo`.
+- **Alternatives**: Comparer les noms — rejetée (dépend de la langue du client).
+
+## R3 — Type de créature et attitude de la cible
+
+- **Decision**: `UnitCreatureType("target")` → `name, id` ; on utilise uniquement `id`. Attitude : cible considérée hostile ou neutre si `UnitReaction("player", "target")` vaut 1 à 4 ; si `UnitReaction` renvoie `nil`, repli sur `UnitCanAttack("player", "target")`. Cible morte : `UnitIsDead("target")`.
+- **Statut**: Vérifié (signatures dans `UnitDocumentation.lua`, branche `forever`). Réaction 1 Hated, 2 Hostile, 3 Unfriendly, 4 Neutral, 5+ amical (wiki `API:UnitReaction`).
+- **Types sans pistage utile**: 8 Critter, 9 Mechanical, 10 Not specified, 11 Totem, 12 Non-combat Pet, 13 Gas Cloud, 14 Wild Pet (wiki `API:UnitCreatureType`).
+- **Points d'attention**:
+  - `UnitCreatureType` est marquée `SecretWhenUnitIdentityRestricted`. Dans un contexte restreint, la valeur peut être « secrète » : toute valeur est testée avec `issecretvalue` (fonction présente dans `FrameScriptDocumentation.lua`) avant usage, et la cible est alors ignorée.
+  - Le wiki signale que `UnitReaction` ne reflète pas toujours une agressivité de la créature : sans incidence ici (neutre et hostile sont traités pareil).
+- **À valider en jeu**: que le type reste lisible en donjon, raid et champ de bataille (critère SC-006).
+- **Alternatives**: `UnitIsEnemy` / `UnitIsFriend` — rejetées comme critère principal : ne distinguent pas « neutre » de « hostile », ce que la spec traite pareil mais que `UnitReaction` permet de vérifier directement.
+
+## R4 — Événements
+
+- **Decision**: `PLAYER_TARGET_CHANGED` (changement de cible, y compris perte), `PLAYER_REGEN_DISABLED` (début de combat), `PLAYER_REGEN_ENABLED` (fin de combat), `MINIMAP_UPDATE_TRACKING` (changement de pistage), `PLAYER_ENTERING_WORLD`, `SPELLS_CHANGED`, `TRAIT_CONFIG_UPDATED` / `PLAYER_TALENT_UPDATE` (talents).
+- **Statut**: Vérifié — chacun est présent dans la documentation `forever` et/ou le wiki.
+- **Rationale**: Aucun `OnUpdate` (principe constitution : réagir aux événements). `PLAYER_REGEN_DISABLED` se déclenche au début du combat, avant tout changement de notre part : c'est le bon moment pour mémoriser le pistage d'avant combat (FR-022) et réévaluer la cible (FR-023).
+- **À valider en jeu**: que `MINIMAP_UPDATE_TRACKING` se déclenche aussi pour un changement fait par `SetTracking` depuis un addon. Le wiki ne décrit que le menu de la minimap. L'addon doit donc comparer l'état réel (`GetTrackingInfo`) à celui qu'il attend, sans dépendre de cet événement seul.
+
+## R5 — Détection du talent « Improved Tracking »
+
+- **Decision**: Isoler la détection dans une seule fonction `ns.Eligibility.HasTalent()`. Test : `C_SpellBook.IsSpellKnown(spellID)` pour chacun des identifiants de rang listés dans `data.lua`. **Les identifiants Forever du talent ne sont pas publiés sur le wiki** : ils doivent être relevés en jeu avant d'écrire cette fonction (tâche dédiée).
+- **Statut**: À valider en jeu. Forever utilise le système de talents à base de « traits » (`Enum.TraitConfigType.CamelotCombat`, `C_ClassTalents.GetActiveConfigID`, `C_Traits.GetNodeInfo` → `activeEntry` → `C_Traits.GetEntryInfo` → `definitionID` → `C_Traits.GetDefinitionInfo` → `spellID`). La procédure de relevé passe par ces API.
+- **Repli documenté**: tant que les identifiants ne sont pas confirmés, `HasTalent()` renvoie vrai pour un chasseur qui connaît au moins un pistage de créature (mode dégradé, signalé dans `/at test`). Ce repli ne viole pas FR-005 pour un chasseur sans pistage ; il est à retirer dès que les identifiants sont confirmés.
+- **Alternatives**: comparer le nom du talent — rejetée (dépend de la langue).
+
+## R6 — Pistage de récolte et état « un seul pistage »
+
+- **Decision**: Est un « pistage de récolte » tout pistage dont `type == "spell"` et dont le `spellID` n'est pas l'un des 7 pistages de chasseur. Les filtres statiques (`type` ≠ `"spell"` : points d'intérêt de quêtes, banquiers, etc.) sont toujours ignorés.
+- **Statut**: Vérifié pour la structure de `GetTrackingInfo` ; wiki : « Only one form of tracking can be active at a time » sur les sorts de pistage Forever.
+- **Rationale**: Évite de traiter un filtre de minimap comme un pistage à protéger.
+- **À valider en jeu**: que changer vers un pistage de chasseur désactive bien le pistage de récolte actif. Par sécurité, l'adaptateur désactive explicitement tout autre pistage « sort » actif après activation du pistage voulu.
+
+## R7 — Délai global et coût du changement
+
+- **Decision**: Aucun délai artificiel entre deux changements en jeu normal. `/at test` attend 0,3 s entre deux étapes pour laisser le jeu appliquer le changement.
+- **Statut**: Les pages wiki Forever des 7 sorts ne mentionnent aucun temps de recharge (alors que les versions Wrath indiquent 1,5 s). À valider en jeu.
+
+## R8 — Cadre d'addon (TOC, options, commandes)
+
+- **Decision**: `## Interface: 16001` (build Forever 1.60.1, valeur à confirmer avec `/dump (select(4, GetBuildInfo()))`), SavedVariables `AutoTrackDB`, panneau d'options via `Settings.RegisterVerticalLayoutCategory` (déjà utilisé par l'UI Forever), commande `SLASH_AUTOTRACK1 = "/at"`.
+- **Statut**: Vérifié dans le skill projet `.github/wow-addon-development/SKILL.md` et dans les sources Forever.
+
+## R9 — Tests hors jeu
+
+- **Decision**: Lua 5.1 via `lua5.1` (à installer avec `apt` lors de l'implémentation ; absent aujourd'hui) et un exécuteur maison `tests/run.lua` sans dépendance. Les fonctions de logique (`modules/logic.lua`) ne touchent à aucune API WoW et se chargent directement ; un faux `C_Minimap` et de faux unit APIs (`tests/mocks/wow.lua`) servent aux modules d'adaptation.
+- **Alternatives**: `busted` — rejetée (dépendance externe, principe II « simplicité »). `luacheck` — facultatif pour détecter les globaux accidentels.
+
+## Points ouverts (à traiter à l'implémentation)
+
+| # | Point | Où le résoudre |
+|---|---|---|
+| O1 | Identifiants du talent « Improved Tracking » sur Forever | Tâche de relevé en jeu avant `HasTalent()` |
+| O2 | `SetTracking` en combat et événement `MINIMAP_UPDATE_TRACKING` pour les changements par addon | Checklist [quickstart.md](./quickstart.md) |
+| O3 | Type de créature lisible en donjon, raid et champ de bataille | Checklist quickstart |
+| O4 | Valeur exacte du TOC Interface de Forever | `/dump (select(4, GetBuildInfo()))` |
