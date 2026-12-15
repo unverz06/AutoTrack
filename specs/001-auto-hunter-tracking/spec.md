@@ -201,7 +201,7 @@ En tant que joueur, je saisis `/at test` et l'addon simule, l'un après l'autre,
 - Par défaut, l'addon est activé, aucune touche de pause n'est configurée et aucun message de changement de pistage n'est affiché.
 - Les joueurs ennemis (champ de bataille, PvP) sont de type humanoïde et hostiles : ils sont donc pris en compte comme toute cible hostile.
 - La pause par touche et le message de chat restent réglables dans le panneau d'options ; seule l'activation et la désactivation passent par `/at on` et `/at off`.
-- `/at test` est un outil de vérification en jeu pour la V1 : il simule les types de créature sans cible réelle et change réellement le pistage. Les tests automatisés hors du jeu pour la logique de décision relèvent du plan (constitution, principe VII).
+- `/at test` est un outil de vérification en jeu pour la V1 : il simule les types de créature sans cible réelle et change réellement le pistage. Les tests se font uniquement en jeu, sans outillage externe.
 - Les messages de `/at test` s'affichent toujours dans le chat, indépendamment de l'option de message de changement de pistage.
 - Le test attend un court délai entre deux changements de pistage pour que le jeu les prenne en compte, d'où une durée de quelques secondes.
 - Le pistage « actuel » peut être un pistage de chasseur ou de récolte ; seul le pistage de récolte est protégé hors combat (voir FR-021).

@@ -23,7 +23,7 @@ Namespace privé (`local ADDON_NAME, ns = ...`), aucun global accidentel hormis 
 Chaînes utilisateur en `enUS` (source de vérité) et `frFR`. Les noms de pistage et de types de créature viennent des APIs du jeu quand c'est possible, pas de textes codés en dur dépendant de la langue du client.
 
 ### VII. Vérifiable
-La logique de décision (type de créature → pistage) est pure et testable hors du jeu avec un harnais de mocks (`tests/`). Chaque fichier `.lua` passe un contrôle de syntaxe. Chaque livraison est accompagnée d'une checklist de tests en jeu (`/reload`, `/console scriptErrors 1`) et de la commande `/at test`, qui simule chaque type de créature directement dans le client.
+La logique de décision (type de créature → pistage) est isolée dans une fonction pure, sans appel aux API WoW, afin d'être vérifiée directement dans le client par la commande `/at test`. Les tests se font en jeu uniquement ; aucun outillage hors du jeu n'est requis. Chaque livraison est accompagnée d'une checklist de tests en jeu (`/reload`, `/console scriptErrors 1`) et de `/at test`, qui simule chaque type de créature directement dans le client.
 
 ## Contraintes techniques
 
@@ -48,4 +48,4 @@ Aucune implémentation sans spec validée. Toute modification de comportement pa
 
 Cette constitution prime sur les autres pratiques du projet. Tout amendement est documenté ici avec incrémentation de version. Les plans et revues vérifient la conformité aux principes ; toute complexité ajoutée doit être justifiée. Le guide de développement WoW de référence est `.github/wow-addon-development/SKILL.md`.
 
-**Version**: 1.1.1 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-15
+**Version**: 1.2.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-15

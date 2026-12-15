@@ -2,7 +2,7 @@
 
 **Spec**: [../spec.md](../spec.md) | **Données**: [../data-model.md](../data-model.md)
 
-Contrat entre `modules/logic.lua` (pur) et ses appelants (`controller.lua`, `selftest.lua`, `tests/`). Le module ne lit aucune API WoW et ne modifie aucun état : mêmes entrées, mêmes sorties.
+Contrat entre `modules/logic.lua` (pur) et ses appelants (`controller.lua`, `selftest.lua`). Le module ne lit aucune API WoW et ne modifie aucun état : mêmes entrées, mêmes sorties.
 
 ## `ns.Logic.Decide(ctx) -> result`
 
@@ -39,9 +39,9 @@ Contrat entre `modules/logic.lua` (pur) et ses appelants (`controller.lua`, `sel
 | 5 | `activeSpellID == preCombatSpellID` | none / `already-active` |
 | 6 | sinon | switch / `restore`, `spellID = preCombatSpellID` |
 
-## Garanties testées hors jeu
+## Garanties vérifiées par `/at test` (phase logique)
 
-- Chaque ligne des deux tables a au moins un cas dans `tests/test_logic.lua`.
+- Chaque ligne des deux tables a au moins un cas dans `TestCases` (voir [data-model.md](../data-model.md#testcases)).
 - `Decide` ne produit jamais `switch` pour une cible amicale, morte, ou d'un type sans pistage utile.
 - `Decide` ne produit jamais `switch` pour un pistage de récolte hors combat.
 - Les 7 types avec pistage donnent exactement le `spellID` de [data-model.md](../data-model.md#creaturetracking).

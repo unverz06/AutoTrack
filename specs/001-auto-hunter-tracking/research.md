@@ -73,10 +73,11 @@ Sources : warcraft.wiki.gg (API / Event / pages de sorts) et la branche `forever
 - **Decision**: `## Interface: 16001` (build Forever 1.60.1, valeur à confirmer avec `/dump (select(4, GetBuildInfo()))`), SavedVariables `AutoTrackDB`, panneau d'options via `Settings.RegisterVerticalLayoutCategory` (déjà utilisé par l'UI Forever), commande `SLASH_AUTOTRACK1 = "/at"`.
 - **Statut**: Vérifié dans le skill projet `.github/wow-addon-development/SKILL.md` et dans les sources Forever.
 
-## R9 — Tests hors jeu
+## R9 — Stratégie de test
 
-- **Decision**: Lua 5.1 via `lua5.1` (à installer avec `apt` lors de l'implémentation ; absent aujourd'hui) et un exécuteur maison `tests/run.lua` sans dépendance. Les fonctions de logique (`modules/logic.lua`) ne touchent à aucune API WoW et se chargent directement ; un faux `C_Minimap` et de faux unit APIs (`tests/mocks/wow.lua`) servent aux modules d'adaptation.
-- **Alternatives**: `busted` — rejetée (dépendance externe, principe II « simplicité »). `luacheck` — facultatif pour détecter les globaux accidentels.
+- **Decision**: Tests en jeu uniquement (décision du propriétaire du projet). Aucun Lua installé hors du client, aucun harnais de mocks. `Decide` et `DecideRestore` restent des fonctions pures pour être vérifiées proprement par `/at test` : phase 1 « logique » (tous les cas de `TestCases`, y compris récolte, combat et restauration, sans changer de pistage) puis phase 2 « réelle » (changements effectifs de pistage).
+- **Rationale**: Les points ouverts O1 à O4 ne sont de toute façon vérifiables que dans le client ; un harnais hors jeu ne les couvrirait pas et ajouterait une dépendance (principe II).
+- **Contrepartie**: les erreurs de syntaxe ne sont détectées qu'au chargement ; `/console scriptErrors 1` est obligatoire pendant le développement.
 
 ## Points ouverts (à traiter à l'implémentation)
 

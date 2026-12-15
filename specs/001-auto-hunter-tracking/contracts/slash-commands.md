@@ -21,12 +21,16 @@ Les arguments sont insensibles à la casse et aux espaces autour.
 - Si le personnage n'est pas chasseur ou n'a pas le talent : une ligne « non éligible », rien ne change.
 - S'exécute même si l'addon est désactivé ou en pause, sans modifier cet état.
 
-**Déroulement** (un cas toutes les 0,3 s)
+**Déroulement** (en deux phases)
+
+*Phase 1 — logique (instantanée, aucun changement de pistage)* : tous les cas de `TestCases` passent dans `Decide` / `DecideRestore` et sont comparés à l'attendu, y compris la protection du pistage de récolte hors combat, le remplacement en combat et la restauration de fin de combat. Une ligne par cas en échec ; un compteur pour les réussis.
+
+*Phase 2 — réelle (un cas toutes les 0,3 s)*
 1. Mémoriser le pistage « sort » actif.
 2. Pour chaque type de créature ayant un pistage (7), puis chaque type sans pistage utile (7), puis « cible amicale » et « cible morte » : construire un instantané, appeler `Decide`, appliquer le résultat avec `SetTracking`, relire le pistage actif, comparer à l'attendu.
 3. Afficher à chaque cas : `réussi`, `pistage non disponible` (sort non appris, test continue) ou `échec` (avec attendu et obtenu).
 4. Rétablir le pistage mémorisé à l'étape 1.
-5. Afficher le récapitulatif : nombre de réussis, non disponibles, échecs.
+5. Afficher le récapitulatif : nombre de réussis, non disponibles, échecs, phases 1 et 2 confondues.
 
 **Arrêt anticipé** : si le joueur change lui-même de pistage ou entre en combat pendant le test, le test s'arrête, l'indique, et ne restaure pas de force un pistage choisi par le joueur.
 
@@ -35,10 +39,11 @@ Les arguments sont insensibles à la casse et aux espaces autour.
 ## Exemple de sortie (enUS)
 
 ```text
-AutoTrack: test started (14 creature types + friendly + dead target)
+AutoTrack: test started
+AutoTrack: logic checks: 24 OK, 0 failed
 AutoTrack: Beast -> Track Beasts ... OK
 AutoTrack: Dragonkin -> Track Dragonkin ... tracking not available
 AutoTrack: Mechanical -> unchanged ... OK
 AutoTrack: friendly target -> unchanged ... OK
-AutoTrack: test finished: 15 OK, 1 unavailable, 0 failed
+AutoTrack: test finished: 39 OK, 1 unavailable, 0 failed
 ```

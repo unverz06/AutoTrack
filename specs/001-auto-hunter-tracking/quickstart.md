@@ -4,27 +4,16 @@
 
 Guide de validation. Les détails de code relèvent des tâches ; ici, ce qu'il faut lancer et ce qu'il faut observer.
 
-## 1. Hors jeu (logique)
-
-Prérequis : Lua 5.1 (`sudo apt install lua5.1`, à faire une fois).
-
-```bash
-luac5.1 -p *.lua modules/*.lua locale/*.lua   # contrôle de syntaxe
-lua5.1 tests/run.lua                          # tests de logique et d'adaptateur
-```
-
-Attendu : aucune erreur de syntaxe ; tous les cas de `test_logic`, `test_tracking` et `test_selftest` réussissent (voir [contracts/decision-engine.md](./contracts/decision-engine.md)).
-
-## 2. Installer dans le jeu
+## 1. Installer dans le jeu
 
 ```bash
 ./sync.sh            # copie vers _forever_/Interface/AddOns/AutoTrack
 ./sync.sh --watch    # re-copie à chaque modification (nécessite inotify-tools)
 ```
 
-Puis dans le jeu : `/reload` et `/console scriptErrors 1`.
+Puis dans le jeu : `/console scriptErrors 1` (pour afficher toute erreur Lua) et `/reload`. Il n'y a pas de test hors jeu : tout se vérifie dans le client.
 
-## 3. Relevés à faire une fois (points ouverts de la recherche)
+## 2. Relevés à faire une fois (points ouverts de la recherche)
 
 | Point | Commande / action | À noter |
 |---|---|---|
@@ -32,7 +21,7 @@ Puis dans le jeu : `/reload` et `/console scriptErrors 1`.
 | O1 talent | relever l'identifiant du talent « Improved Tracking » (procédure dans la tâche dédiée) | renseigner `ImprovedTrackingSpellIDs` dans `data.lua` |
 | R6 pistage unique | activer Minerai puis, via le menu, un pistage de chasseur | l'ancien est-il désactivé ? |
 
-## 4. Checklist en jeu (chasseur avec le talent)
+## 3. Checklist en jeu (chasseur avec le talent)
 
 1. **Suivi de cible (US1)** : cibler une bête, un mort-vivant, un humanoïde hostiles → le pistage correspondant devient actif, sans message (option désactivée).
 2. **Déjà actif** : recibler la même sorte de créature → aucun changement.

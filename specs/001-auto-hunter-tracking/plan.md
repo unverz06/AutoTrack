@@ -7,7 +7,7 @@
 Un addon WoW pour Forever qui, à chaque changement de cible (et au début d'un combat), choisit le pistage de chasseur correspondant au type de la créature hostile ou neutre ciblée, afin d'obtenir le bonus du talent « Improved Tracking ». Il protège un pistage de récolte hors combat, le remplace en combat puis rétablit le pistage d'avant combat, ignore cibles amicales et mortes, et expose `/at on`, `/at off` et `/at test`.
 
 Approche technique (détails dans [research.md](./research.md)) :
-- Toute la décision est une **fonction pure** (`Decide`) qui reçoit un instantané (cible, pistage actif, combat, réglages) et renvoie « ne rien faire » ou « activer le sort X ». Elle ne touche à aucune API WoW : elle est testable hors du jeu et réutilisée par `/at test`.
+- Toute la décision est une **fonction pure** (`Decide`) qui reçoit un instantané (cible, pistage actif, combat, réglages) et renvoie « ne rien faire » ou « activer le sort X ». Elle ne touche à aucune API WoW : elle est vérifiable séparément du reste du code et réutilisée par `/at test`.
 - Une couche **adaptateur** fine lit l'état réel du jeu (`UnitCreatureType`, `UnitReaction`, `C_Minimap.GetTrackingInfo`) pour construire l'instantané, et applique la décision avec `C_Minimap.SetTracking`.
 - Réaction **uniquement par événements** : `PLAYER_TARGET_CHANGED`, `PLAYER_REGEN_DISABLED/ENABLED`, `MINIMAP_UPDATE_TRACKING`.
 
@@ -19,7 +19,7 @@ Approche technique (détails dans [research.md](./research.md)) :
 
 **Storage**: SavedVariables `AutoTrackDB` (réglages) ; état de combat uniquement en mémoire
 
-**Testing**: Exécuteur Lua maison `tests/run.lua` sous `lua5.1` avec mocks WoW (hors jeu) ; `/at test` et la checklist du quickstart (en jeu) ; contrôle de syntaxe `luac -p`
+**Testing**: Uniquement en jeu : commande `/at test` (logique + changements réels de pistage) et checklist du quickstart, avec `/console scriptErrors 1` pour révéler les erreurs Lua
 
 **Target Platform**: World of Warcraft: Forever (Windows/macOS), dossier `Interface/AddOns/AutoTrack`
 
@@ -43,7 +43,7 @@ Approche technique (détails dans [research.md](./research.md)) :
 | IV. Configurable | Conforme | Pause par touches et message dans les options ; activation par `/at on` / `/at off`. |
 | V. Code isolé | Conforme | Namespace privé `ns`, données déclaratives dans `data.lua`, un fichier par module. |
 | VI. Localisation | Conforme | enUS + frFR ; pistages identifiés par `spellID`, types par `id` numérique. |
-| VII. Vérifiable | Conforme | `Decide` pure + harnais de mocks + `/at test`. |
+| VII. Vérifiable | Conforme | `Decide` pure + `/at test` + checklist en jeu (constitution 1.2.0 : tests en jeu uniquement). |
 
 **Écart de structure (documenté)** : la constitution parlait de `AutoTrack/AutoTrack.toc`. Les fichiers de l'addon sont à la **racine du dépôt**, comme l'attendent `sync.sh` et le workflow de release, et sont copiés sous `Interface/AddOns/AutoTrack/`. La constitution est amendée en 1.1.1 pour le dire. Aucune autre violation : section Complexity Tracking vide.
 
@@ -58,7 +58,7 @@ specs/001-auto-hunter-tracking/
 ├── plan.md              # Ce fichier
 ├── research.md          # Phase 0 : API vérifiées, décisions, points ouverts
 ├── data-model.md        # Phase 1 : entités, états, transitions
-├── quickstart.md        # Phase 1 : validation hors jeu et en jeu
+├── quickstart.md        # Phase 1 : validation en jeu
 ├── contracts/
 │   ├── slash-commands.md    # Contrat des commandes /at
 │   └── decision-engine.md   # Contrat interne de Decide / DecideRestore
@@ -84,15 +84,9 @@ modules/
 locale/
 ├── enUS.lua             # source de vérité
 └── frFR.lua
-tests/
-├── run.lua              # exécuteur minimal
-├── mocks/wow.lua        # faux C_Minimap, Unit*, C_Timer, etc.
-├── test_logic.lua       # table de cas : types, attitude, mort, récolte, combat, restauration
-├── test_tracking.lua    # adaptateur avec faux C_Minimap
-└── test_selftest.lua    # séquencement de /at test
 ```
 
-**Structure Decision**: un seul addon à la racine, un module par responsabilité. `tests/`, `specs/`, `.specify/` et `old-exemple/` ne doivent pas être copiés en jeu : `sync.sh` et le workflow de release seront mis à jour dans les tâches.
+**Structure Decision**: un seul addon à la racine, un module par responsabilité, aucun dossier de tests : la vérification se fait en jeu. `specs/`, `.specify/` et `old-exemple/` ne doivent pas être copiés en jeu : `sync.sh` et le workflow de release seront mis à jour dans les tâches.
 
 ## Design Highlights
 
@@ -114,7 +108,7 @@ Au début du combat, l'adaptateur mémorise le `spellID` du pistage « sort » a
 
 ### `/at test`
 
-Pour chaque type de créature (7 avec pistage, 7 sans) puis une cible amicale et une cible morte simulées, le test construit un instantané fictif, appelle la même `Decide`, applique réellement le résultat avec `SetTracking`, attend 0,3 s (`C_Timer.After`), relit le pistage actif et affiche une ligne : réussi, indisponible ou échec. Il mémorise le pistage de départ, le rétablit en fin de test, refuse de démarrer en combat, ignore l'état activé ou en pause, et s'arrête si le joueur change de pistage ou entre en combat.
+Phase 1 « logique » : tous les cas de `TestCases` passent dans `Decide` / `DecideRestore`, sans toucher au pistage du joueur. Phase 2 « réelle » : pour chaque type de créature (7 avec pistage, 7 sans) puis une cible amicale et une cible morte simulées, le test construit un instantané fictif, appelle la même `Decide`, applique réellement le résultat avec `SetTracking`, attend 0,3 s (`C_Timer.After`), relit le pistage actif et affiche une ligne : réussi, indisponible ou échec. Il mémorise le pistage de départ, le rétablit en fin de test, refuse de démarrer en combat, ignore l'état activé ou en pause, et s'arrête si le joueur change de pistage ou entre en combat. Comme il n'y a pas de tests hors jeu, c'est le garde-fou principal de la logique.
 
 ### Réglages (`AutoTrackDB`)
 

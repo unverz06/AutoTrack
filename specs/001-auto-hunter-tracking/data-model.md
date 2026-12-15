@@ -30,7 +30,7 @@ Liste des identifiants de rang du talent « Improved Tracking » sur Forever. **
 
 ### TestCases
 
-Jeu de cas partagé par `/at test` et `tests/test_logic.lua` : une ligne par type de créature, plus « cible amicale », « cible morte », « pas de cible ». Chaque cas porte `name`, une cible fictive et le résultat attendu (`switch` vers un `spellID`, ou `none`).
+Jeu de cas utilisé par `/at test` : une ligne par type de créature, plus « cible amicale », « cible morte », « pas de cible », et les situations de récolte, de combat et de restauration de la phase logique. Chaque cas porte `name`, un instantané fictif et le résultat attendu (`switch` vers un `spellID`, ou `none` avec sa raison).
 
 ## Réglages (`AutoTrackDB`, SavedVariables)
 
