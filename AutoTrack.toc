@@ -17,3 +17,5 @@ modules\target.lua
 modules\tracking.lua
 modules\eligibility.lua
 modules\controller.lua
+options.lua
+slash.lua

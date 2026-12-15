@@ -16,13 +16,21 @@ local function BuildContext()
     }
 end
 
+-- At most one chat line per tracking change, only when the option is on.
+local function Apply(spellID)
+    if ns.Tracking.Apply(spellID) and ns.db.announce then
+        local name = ns.Tracking.GetName(spellID) or tostring(spellID)
+        ns.Print(ns.L["MSG_TRACKING"]:format(name))
+    end
+end
+
 -- Looks at the current target and switches the tracking when the decision says so.
 function Controller.Evaluate()
     if not ns.db or ns.state.testRunning then return end
 
     local result = ns.Logic.Decide(BuildContext())
     if result.kind == "switch" then
-        ns.Tracking.Apply(result.spellID)
+        Apply(result.spellID)
     end
 end
 
@@ -48,7 +56,7 @@ ns.On("PLAYER_REGEN_ENABLED", function()
         available = snapshot.available,
     })
     if result.kind == "switch" then
-        ns.Tracking.Apply(result.spellID)
+        Apply(result.spellID)
     end
     ns.Tracking.ClearSnapshot()
 end)

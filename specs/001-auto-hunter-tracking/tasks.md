@@ -94,12 +94,12 @@
 
 **Test indépendant**: `/at off` bloque tout, `/at on` réactive, la touche de pause fige, l'option de message affiche une ligne (quickstart 10, 11, 12).
 
-- [ ] T021 [US4] Dans `core.lua` : `ns.IsPaused()` lit `IsShiftKeyDown`, `IsControlKeyDown`, `IsAltKeyDown` au moment de l'événement selon `AutoTrackDB.pause.shift`, `AutoTrackDB.pause.ctrl`, `AutoTrackDB.pause.alt` de `data-model.md` ; utilisé par `controller.lua` pour `ctx.paused`
-- [ ] T022 [P] [US4] Ajouter dans `locale/enUS.lua` les clés : confirmations `/at on` et `/at off`, aide `/at`, libellés et infobulles des options (touches de pause, message), ligne de changement de pistage
-- [ ] T023 [P] [US4] Ajouter les mêmes clés traduites dans `locale/frFR.lua`
-- [ ] T024 [US4] Créer `slash.lua` : `SLASH_AUTOTRACK1 = "/at"` ; `on` / `off` modifient `AutoTrackDB.enabled` (persisté) et affichent une ligne de confirmation ; commande vide ou inconnue → aide listant `/at on`, `/at off`, `/at test` sans rien modifier ; arguments insensibles à la casse et aux espaces, selon `contracts/slash-commands.md` ; ajouter au TOC
-- [ ] T025 [US4] Créer `options.lua` : catégorie `Settings.RegisterVerticalLayoutCategory("AutoTrack")` pilotée par une table de définitions (3 cases de pause, 1 case de message), liée à `AutoTrackDB.pause.*` et `AutoTrackDB.announce`, widgets optionnels protégés par `if ... then` ; ajouter au TOC
-- [ ] T026 [US4] Dans `modules/controller.lua` : si `AutoTrackDB.announce` est vrai, afficher une seule ligne par changement de pistage effectif (changement ou restauration), jamais en rafale ; le nom du pistage affiché vient de `C_Minimap.GetTrackingInfo(index).name` (principe VI)
+- [x] T021 [US4] Dans `core.lua` : `ns.IsPaused()` lit `IsShiftKeyDown`, `IsControlKeyDown`, `IsAltKeyDown` au moment de l'événement selon `AutoTrackDB.pause.shift`, `AutoTrackDB.pause.ctrl`, `AutoTrackDB.pause.alt` de `data-model.md` ; utilisé par `controller.lua` pour `ctx.paused`
+- [x] T022 [P] [US4] Ajouter dans `locale/enUS.lua` les clés : confirmations `/at on` et `/at off`, aide `/at`, libellés et infobulles des options (touches de pause, message), ligne de changement de pistage
+- [x] T023 [P] [US4] Ajouter les mêmes clés traduites dans `locale/frFR.lua`
+- [x] T024 [US4] Créer `slash.lua` : `SLASH_AUTOTRACK1 = "/at"` ; `on` / `off` modifient `AutoTrackDB.enabled` (persisté) et affichent une ligne de confirmation ; commande vide ou inconnue → aide listant `/at on`, `/at off`, `/at test` sans rien modifier ; arguments insensibles à la casse et aux espaces, selon `contracts/slash-commands.md` ; ajouter au TOC
+- [x] T025 [US4] Créer `options.lua` : catégorie `Settings.RegisterVerticalLayoutCategory("AutoTrack")` pilotée par une table de définitions (3 cases de pause, 1 case de message), liée à `AutoTrackDB.pause.*` et `AutoTrackDB.announce`, widgets optionnels protégés par `if ... then` ; ajouter au TOC
+- [x] T026 [US4] Dans `modules/controller.lua` : si `AutoTrackDB.announce` est vrai, afficher une seule ligne par changement de pistage effectif (changement ou restauration), jamais en rafale ; le nom du pistage affiché vient de `C_Minimap.GetTrackingInfo(index).name` (principe VI)
 - [ ] T027 [US4] Valider en jeu (quickstart 3 points 10, 11 et 12) : `/at off` / `/at on` / `/reload`, aide sur commande invalide, pause par Maj, Ctrl, Alt, message unique, panneau d'options accessible en moins de 30 secondes (SC-005)
 
 **Checkpoint**: l'addon est configurable et non intrusif.
