@@ -29,7 +29,7 @@ La logique de décision (type de créature → pistage) est pure et testable hor
 
 - **Cible** : client Classic Era / Forever (`_forever_`). Retail hors périmètre sauf décision explicite dans une spec.
 - **Langage** : Lua 5.1 (API WoW), aucune dépendance externe obligatoire (pas de bibliothèques embarquées sauf justification).
-- **Structure** : `AutoTrack/AutoTrack.toc`, `core.lua`, `options.lua`, `modules/*.lua`, `locale/*.lua`. Le nom du dossier, du TOC et du préfixe SavedVariables doivent correspondre.
+- **Structure** : les fichiers de l'addon sont à la racine du dépôt (`AutoTrack.toc`, `core.lua`, `options.lua`, `modules/*.lua`, `locale/*.lua`) et sont copiés sous `Interface/AddOns/AutoTrack/`. Le nom du dossier installé, du TOC et du préfixe SavedVariables doivent correspondre.
 - **Données persistantes** : SavedVariables créées à `ADDON_LOADED`, valeurs manquantes fusionnées depuis `ns.defaults`, valeurs utilisateur jamais écrasées.
 - **Performance** : aucun traitement par frame (`OnUpdate`) ; réagir uniquement aux événements.
 
@@ -48,4 +48,4 @@ Aucune implémentation sans spec validée. Toute modification de comportement pa
 
 Cette constitution prime sur les autres pratiques du projet. Tout amendement est documenté ici avec incrémentation de version. Les plans et revues vérifient la conformité aux principes ; toute complexité ajoutée doit être justifiée. Le guide de développement WoW de référence est `.github/wow-addon-development/SKILL.md`.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-15
+**Version**: 1.1.1 | **Ratified**: 2026-12-15 | **Last Amended**: 2026-12-15
