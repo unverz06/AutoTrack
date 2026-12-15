@@ -17,5 +17,6 @@ modules\target.lua
 modules\tracking.lua
 modules\eligibility.lua
 modules\controller.lua
+modules\selftest.lua
 options.lua
 slash.lua

@@ -11,6 +11,9 @@ local commands = {
         ns.db.enabled = false
         ns.Print(L["MSG_DISABLED"])
     end,
+    test = function()
+        ns.SelfTest.Run()
+    end,
 }
 
 SLASH_AUTOTRACK1 = "/at"

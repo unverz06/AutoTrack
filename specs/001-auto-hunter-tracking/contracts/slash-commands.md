@@ -39,10 +39,10 @@ Les arguments sont insensibles à la casse et aux espaces autour.
 ## Exemple de sortie (enUS)
 
 ```text
-AutoTrack: test started
+AutoTrack: test started.
 AutoTrack: logic checks: 24 OK, 0 failed
 AutoTrack: Beast -> Track Beasts ... OK
-AutoTrack: Dragonkin -> Track Dragonkin ... tracking not available
+AutoTrack: Dragonkin -> tracking not available
 AutoTrack: Mechanical -> unchanged ... OK
 AutoTrack: friendly target -> unchanged ... OK
 AutoTrack: test finished: 39 OK, 1 unavailable, 0 failed
