@@ -81,7 +81,7 @@
 
 **Test indépendant**: cibler garde amical, joueur ami, cadavre, créature mécanique, avec Minerai actif hors combat → rien ne change (quickstart 3, 4).
 
-- [ ] T019 [US3] Compléter `ns.Logic.Decide` dans `modules/logic.lua` avec la ligne 11 de `contracts/decision-engine.md` (pistage de récolte protégé hors combat) ; les lignes 5 et 6 (cible morte, cible non hostile) sont déjà en place depuis T012
+- [x] T019 [US3] Compléter `ns.Logic.Decide` dans `modules/logic.lua` avec la ligne 11 de `contracts/decision-engine.md` (pistage de récolte protégé hors combat) ; les lignes 5 et 6 (cible morte, cible non hostile) sont déjà en place depuis T012
 - [ ] T020 [US3] Valider en jeu (quickstart 3 points 3 et 4) : garde de ville, joueur ami, cadavre, créature mécanique, bestiole, créature neutre (jaune) qui déclenche bien le changement, pistage de récolte intact hors combat ; confirmer que le critère « hostile ou neutre » de `target.lua` est correct (research.md R3)
 
 **Checkpoint**: US1 à US3 couvrent le cœur du comportement.
