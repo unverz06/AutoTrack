@@ -52,9 +52,9 @@ Sources : warcraft.wiki.gg (API / Event / pages de sorts) et la branche `forever
 
 ## R5 — Détection du talent « Improved Tracking »
 
-- **Decision**: Isoler la détection dans une seule fonction `ns.Eligibility.HasTalent()`. Test : `C_SpellBook.IsSpellKnown(spellID)` pour chacun des identifiants de rang listés dans `data.lua`. **Les identifiants Forever du talent ne sont pas publiés sur le wiki** : ils doivent être relevés en jeu avant d'écrire cette fonction (tâche dédiée).
-- **Statut**: À valider en jeu. Forever utilise le système de talents à base de « traits » (`Enum.TraitConfigType.CamelotCombat`, `C_ClassTalents.GetActiveConfigID`, `C_Traits.GetNodeInfo` → `activeEntry` → `C_Traits.GetEntryInfo` → `definitionID` → `C_Traits.GetDefinitionInfo` → `spellID`). La procédure de relevé passe par ces API.
-- **Repli documenté**: tant que les identifiants ne sont pas confirmés, `HasTalent()` renvoie vrai pour un chasseur qui connaît au moins un pistage de créature (mode dégradé, signalé dans `/at test`). Ce repli ne viole pas FR-005 pour un chasseur sans pistage ; il est à retirer dès que les identifiants sont confirmés.
+- **Decision**: Isoler la détection dans une seule fonction `ns.Eligibility.HasTalent()`. Test : `C_SpellBook.IsSpellKnown(spellID)` pour chacun des identifiants de rang listés dans `data.lua`. L'identifiant Forever du talent n'est pas publié sur le wiki ; il a été relevé en jeu : **24293**.
+- **Statut**: Confirmé en jeu (`C_SpellBook.IsSpellKnown(24293)` vaut `true` avec le talent, `false` sans). Forever utilise le système de talents à base de « traits » (`Enum.TraitConfigType.CamelotCombat`, `C_ClassTalents.GetActiveConfigID`, `C_Traits.GetNodeInfo` → `activeEntry` → `C_Traits.GetEntryInfo` → `definitionID` → `C_Traits.GetDefinitionInfo` → `spellID`). La procédure de relevé passe par ces API.
+- **Repli retiré**: le mode dégradé provisoire (chasseur connaissant un pistage) a été supprimé une fois l'identifiant confirmé.
 - **Alternatives**: comparer le nom du talent — rejetée (dépend de la langue).
 
 ## R6 — Pistage de récolte et état « un seul pistage »
@@ -62,7 +62,7 @@ Sources : warcraft.wiki.gg (API / Event / pages de sorts) et la branche `forever
 - **Decision**: Est un « pistage de récolte » tout pistage qui a un `spellID` (champ nilable de `GetTrackingInfo`) et dont le `spellID` n'est pas l'un des 7 pistages de chasseur. Les filtres statiques de la minimap (points d'intérêt de quêtes, banquiers, etc.) n'ont pas de `spellID` et sont toujours ignorés. L'implémentation s'appuie sur la présence du `spellID` plutôt que sur la valeur du champ `type`, dont les valeurs exactes ne sont pas documentées pour Forever.
 - **Statut**: Vérifié pour la structure de `GetTrackingInfo` ; wiki : « Only one form of tracking can be active at a time » sur les sorts de pistage Forever.
 - **Rationale**: Évite de traiter un filtre de minimap comme un pistage à protéger.
-- **À valider en jeu**: que changer vers un pistage de chasseur désactive bien le pistage de récolte actif. **Constaté en jeu (`/at test`)** : le jeu remplace lui-même l'ancien pistage ; désactiver ensuite l'ancien annule aussi le nouveau. `Apply` active donc uniquement le pistage voulu, sans désactiver les autres.
+- **À valider en jeu**: que changer vers un pistage de chasseur désactive bien le pistage de récolte actif. **Confirmé en jeu** : changer de pistage à la main remplace bien le pistage de récolte actif. **Constaté en jeu (`/at test`)** : le jeu remplace lui-même l'ancien pistage ; désactiver ensuite l'ancien annule aussi le nouveau. `Apply` active donc uniquement le pistage voulu, sans désactiver les autres.
 
 ## R7 — Délai global et coût du changement
 
@@ -97,7 +97,7 @@ Sources : warcraft.wiki.gg (API / Event / pages de sorts) et la branche `forever
 
 | # | Point | Où le résoudre |
 |---|---|---|
-| O1 | Identifiants du talent « Improved Tracking » sur Forever | Tâche de relevé en jeu avant `HasTalent()` |
-| O2 | `SetTracking` en combat et événement `MINIMAP_UPDATE_TRACKING` pour les changements par addon | Checklist [quickstart.md](./quickstart.md) |
-| O3 | Type de créature lisible en donjon, raid et champ de bataille | Checklist quickstart |
-| O4 | Valeur exacte du TOC Interface de Forever | `/dump (select(4, GetBuildInfo()))` |
+| O1 | Identifiants du talent « Improved Tracking » sur Forever | **Résolu** : 24293 |
+| O2 | `SetTracking` en combat et événement `MINIMAP_UPDATE_TRACKING` pour les changements par addon | **Résolu** : le changement en combat et la restauration fonctionnent ; un changement manuel en combat annule bien la restauration |
+| O3 | Type de créature lisible en donjon, raid et champ de bataille | **Partiel** : validé en monde ouvert ; donjon, raid et champ de bataille restent à tester |
+| O4 | Valeur exacte du TOC Interface de Forever | **Résolu** : 16001 |

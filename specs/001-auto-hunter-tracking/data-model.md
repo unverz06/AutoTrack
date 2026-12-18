@@ -26,7 +26,7 @@ Ensemble des 7 `trackingSpellID` ci-dessus, dérivé de `CreatureTracking`. Sert
 
 ### ImprovedTrackingSpellIDs
 
-Liste des identifiants de rang du talent « Improved Tracking » sur Forever. **Vide tant que non relevée en jeu** (voir research.md R5, point O1).
+Identifiants de sort du talent « Improved Tracking » sur Forever : `24293`, relevé et confirmé en jeu (research.md R5, point O1).
 
 ### TestCases
 

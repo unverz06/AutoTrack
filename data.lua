@@ -30,9 +30,8 @@ for _, spellID in pairs(creatureTracking) do
 end
 data.HunterTrackingSet = ReadOnly(hunterTrackingSet)
 
--- Rank spell IDs of the "Improved Tracking" talent on Forever. Still to be read in game
--- (research.md R5): while empty, eligibility falls back to "knows a hunter tracking".
-data.ImprovedTrackingSpellIDs = {}
+-- Spell ID of the "Improved Tracking" talent on Forever, read in game (research.md R5).
+data.ImprovedTrackingSpellIDs = { 24293 }
 
 -- UnitCreatureType ids, in order, with the locale key of their name (used by /at test,
 -- where there is no real unit to ask).

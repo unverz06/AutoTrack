@@ -7,114 +7,114 @@
 **Personnage de test** : chasseur avec le talent « Improved Tracking », pistages de créature appris.
 **Avant de commencer** : `./sync.sh`, `/console scriptErrors 1`, `/reload`. Toute erreur Lua affichée = échec du point en cours (la noter dans les remarques).
 
-- Date du test : ____________
-- Version de l'addon (`AutoTrack.toc`) : ____________
+- Date du test : 2026-12-18
+- Version de l'addon (`AutoTrack.toc`) : 0.1.0
 - Build du client : ____________
 
 ---
 
 ## 0. Chargement (T011)
 
-- [ ] `/reload` sans aucune erreur Lua sur le chasseur
+- [x] `/reload` sans aucune erreur Lua sur le chasseur
 - [ ] Connexion avec un personnage non-chasseur : aucune erreur, aucun message
-- [ ] `/dump AutoTrackDB` affiche `enabled = true`, `announce = false`, `pause.shift/ctrl/alt = false`
-- [ ] Le panneau Échap > Options > Addons > AutoTrack existe
+- [x] `/dump AutoTrackDB` affiche `enabled = true`, `announce = false`, `pause.shift/ctrl/alt = false`
+- [x] Le panneau Échap > Options > Addons > AutoTrack existe
 
 ## 1. Relevés à faire une fois (T010, points ouverts O1 et O4)
 
-- [ ] Valeur d'Interface relevée avec `/dump (select(4, GetBuildInfo()))` : ____________ et reportée dans `AutoTrack.toc`
-- [ ] Identifiant du talent « Improved Tracking » relevé (procédure du quickstart) : ____________ et reporté dans `data.lua` (`ImprovedTrackingSpellIDs`)
-- [ ] `/run print(C_SpellBook.IsSpellKnown(ID))` affiche `true` avec le talent, `false` sans
-- [ ] Changer de pistage de chasseur désactive bien un pistage de récolte actif (R6)
+- [x] Valeur d'Interface relevée avec `/dump (select(4, GetBuildInfo()))` : 16001 et reportée dans `AutoTrack.toc`
+- [x] Identifiant du talent « Improved Tracking » relevé (procédure du quickstart) : 24293 et reporté dans `data.lua` (`ImprovedTrackingSpellIDs`)
+- [x] `/run print(C_SpellBook.IsSpellKnown(ID))` affiche `true` avec le talent, `false` sans
+- [x] Changer de pistage de chasseur désactive bien un pistage de récolte actif (R6)
 
 ## 2. `/at test` (US5, T034)
 
 Hors combat, avec un pistage de récolte actif (par exemple Trouver les minerais) :
 
-- [ ] La commande affiche « test démarré » puis le bilan de la logique, **0 en échec**
-- [ ] Une ligne « réussi » pour chacun des 7 types avec pistage : Bête, Draconien, Démon, Élémentaire, Géant, Mort-vivant, Humanoïde
-- [ ] Les 7 types sans pistage (Bestiole, Machine, Non spécifié, Totem, Familier pacifique, Nuage de gaz, Mascotte sauvage) affichent « inchangé »
-- [ ] « cible amicale » et « cible morte » affichent « inchangé »
-- [ ] Récapitulatif final sans échec, durée inférieure à 90 secondes (SC-008)
-- [ ] Le pistage de départ est rétabli à la fin (SC-009)
-- [ ] Même chose en partant de **aucun pistage** : il est bien désactivé à la fin
-- [ ] En combat : `/at test` est refusé avec un message, rien ne change
-- [ ] Deux `/at test` de suite : le second est refusé (« déjà en cours »)
-- [ ] Pendant le test, changer de pistage à la main : le test s'arrête et le signale
-- [ ] Après `/at off`, `/at test` s'exécute quand même, et l'addon reste désactivé
-- [ ] Un pistage non appris est signalé « non disponible » sans erreur (si applicable)
-- [ ] Sur un non-chasseur : message « non éligible », rien ne change
+- [x] La commande affiche « test démarré » puis le bilan de la logique, **0 en échec**
+- [x] Une ligne « réussi » pour chacun des 7 types avec pistage : Bête, Draconien, Démon, Élémentaire, Géant, Mort-vivant, Humanoïde
+- [x] Les 7 types sans pistage (Bestiole, Machine, Non spécifié, Totem, Familier pacifique, Nuage de gaz, Mascotte sauvage) affichent « inchangé »
+- [x] « cible amicale » et « cible morte » affichent « inchangé »
+- [x] Récapitulatif final sans échec, durée inférieure à 90 secondes (SC-008)
+- [x] Le pistage de départ est rétabli à la fin (SC-009)
+- [x] Même chose en partant de **aucun pistage** : il est bien désactivé à la fin
+- [x] En combat : `/at test` est refusé avec un message, rien ne change
+- [x] Deux `/at test` de suite : le second est refusé (« déjà en cours »)
+- [x] Pendant le test, changer de pistage à la main : le test s'arrête et le signale
+- [x] Après `/at off`, `/at test` s'exécute quand même, et l'addon reste désactivé
+- [x] Un pistage non appris est signalé « non disponible » sans erreur (si applicable)
+- [x] Sur un non-chasseur : message « non éligible », rien ne change
 
 ## 3. Le pistage suit la cible (US1, T014)
 
 Hors combat, sans pistage de récolte actif :
 
-- [ ] Cibler une bête hostile → « Bêtes » (moins d'une seconde, SC-001)
+- [x] Cibler une bête hostile → « Bêtes » (moins d'une seconde, SC-001)
 - [ ] Cibler un mort-vivant hostile → « Morts-vivants »
-- [ ] Cibler un humanoïde hostile → « Humanoïdes »
-- [ ] Cibler un élémentaire hostile → « Élémentaires »
+- [x] Cibler un humanoïde hostile → « Humanoïdes »
+- [x] Cibler un élémentaire hostile → « Élémentaires »
 - [ ] Cibler un démon, un géant et un draconien (si trouvés) → pistage correspondant
-- [ ] Recibler le même type : aucun changement, aucun message
-- [ ] Cibler une créature **neutre** (nom jaune) d'un type utile → le pistage change
-- [ ] Sans aucune cible : le pistage reste inchangé
-- [ ] Se connecter ou `/reload` avec une cible déjà sélectionnée : le pistage s'ajuste à cette cible
+- [x] Recibler le même type : aucun changement, aucun message
+- [x] Cibler une créature **neutre** (nom jaune) d'un type utile → le pistage change
+- [x] Sans aucune cible : le pistage reste inchangé
+- [x] Se connecter ou `/reload` avec une cible déjà sélectionnée : le pistage s'ajuste à cette cible
 
 ## 4. Cibles ignorées et récolte (US3, T020)
 
-- [ ] Garde de ville ou PNJ amical : le pistage reste
+- [x] Garde de ville ou PNJ amical : le pistage reste
 - [ ] Joueur ami ou membre du groupe : le pistage reste
-- [ ] Cadavre (monstre mort) : le pistage reste
+- [x] Cadavre (monstre mort) : le pistage reste
 - [ ] Créature mécanique, bestiole ou totem : le pistage reste (SC-004)
-- [ ] Avec « Trouver les minerais » actif, hors combat, cibler une bête hostile : il reste actif (SC-011)
+- [x] Avec « Trouver les minerais » actif, hors combat, cibler une bête hostile : il reste actif (SC-011)
 
 ## 5. Combat (US2, T018)
 
-- [ ] En combat, passer d'une cible humanoïde à une bête → « Bêtes » (valide O2 : le jeu accepte le changement en combat)
-- [ ] Changer de cible plusieurs fois rapidement en combat : le pistage final correspond à la dernière cible, aucune erreur
-- [ ] Avec « Minerai » actif avant le combat : remplacé pendant le combat, **rétabli à la fin** (SC-010)
-- [ ] Avec « Humanoïdes » actif avant le combat : rétabli à la fin après être passé sur d'autres types
-- [ ] Changer de pistage à la main pendant le combat : rien n'est restauré à la fin
-- [ ] Être attaqué avec une cible déjà sélectionnée : le pistage s'ajuste au début du combat
-- [ ] Aucun changement de pistage sans changement de cible ni début de combat (FR-008)
-- [ ] Sans aucun pistage avant le combat : le pistage de chasseur reste après le combat
+- [x] En combat, passer d'une cible humanoïde à une bête → « Bêtes » (valide O2 : le jeu accepte le changement en combat)
+- [x] Changer de cible plusieurs fois rapidement en combat : le pistage final correspond à la dernière cible, aucune erreur
+- [x] Avec « Minerai » actif avant le combat : remplacé pendant le combat, **rétabli à la fin** (SC-010)
+- [x] Avec « Humanoïdes » actif avant le combat : rétabli à la fin après être passé sur d'autres types
+- [x] Changer de pistage à la main pendant le combat : rien n'est restauré à la fin
+- [x] Être attaqué avec une cible déjà sélectionnée : le pistage s'ajuste au début du combat
+- [x] Aucun changement de pistage sans changement de cible ni début de combat (FR-008)
+- [x] Sans aucun pistage avant le combat : le pistage de chasseur reste après le combat
 
 Contextes (O3, FR-004b, SC-006) : refaire les points « bête » et « changement en combat » dans :
 
-- [ ] Monde ouvert
+- [x] Monde ouvert
 - [ ] Donjon
 - [ ] Raid
 - [ ] Champ de bataille (joueurs ennemis = humanoïdes hostiles)
 
 ## 6. Commandes, options, message (US4, T027)
 
-- [ ] `/at off` : confirmation affichée, puis aucun changement de pistage en ciblant
-- [ ] `/at on` : confirmation affichée, le pistage suit de nouveau (et s'ajuste à la cible actuelle)
-- [ ] `/at off` puis `/reload` : l'addon reste désactivé
-- [ ] `/at` seul et `/at xyz` : aide affichée (`/at on`, `/at off`, `/at test`), état inchangé
-- [ ] `/at ON` (majuscules) et `/at  on ` (espaces) fonctionnent
-- [ ] Option « Pause tant que Maj est enfoncée » : maintenir Maj en ciblant → pas de changement ; relâcher et recibler → changement
-- [ ] Idem avec Ctrl
-- [ ] Idem avec Alt
-- [ ] Pause par touche maintenue à la fin du combat : le pistage d'avant combat est tout de même rétabli
-- [ ] Option message désactivée (défaut) : aucune ligne dans le chat lors des changements
-- [ ] Option message activée : une seule ligne par changement, avec le nom du pistage
-- [ ] Les réglages sont conservés après `/reload`
-- [ ] Désactiver l'addon ou régler une touche de pause prend moins de 30 secondes (SC-005)
+- [x] `/at off` : confirmation affichée, puis aucun changement de pistage en ciblant
+- [x] `/at on` : confirmation affichée, le pistage suit de nouveau (et s'ajuste à la cible actuelle)
+- [x] `/at off` puis `/reload` : l'addon reste désactivé
+- [x] `/at` seul et `/at xyz` : aide affichée (`/at on`, `/at off`, `/at test`), état inchangé
+- [x] `/at ON` (majuscules) et `/at  on ` (espaces) fonctionnent
+- [x] Option « Pause tant que Maj est enfoncée » : maintenir Maj en ciblant → pas de changement ; relâcher et recibler → changement
+- [x] Idem avec Ctrl
+- [x] Idem avec Alt
+- [x] Pause par touche maintenue à la fin du combat : le pistage d'avant combat est tout de même rétabli
+- [x] Option message désactivée (défaut) : aucune ligne dans le chat lors des changements
+- [x] Option message activée : une seule ligne par changement, avec le nom du pistage
+- [x] Les réglages sont conservés après `/reload`
+- [x] Désactiver l'addon ou régler une touche de pause prend moins de 30 secondes (SC-005)
 
 ## 7. Langues (FR-013)
 
-- [ ] Client en français : messages, options et noms de types en français
-- [ ] Client en anglais : tout en anglais (si testable)
+- [x] Client en français : messages, options et noms de types en français
+- [x] Client en anglais : tout en anglais (si testable)
 
 ## 8. Session finale (T040)
 
-- [ ] Session de jeu de 30 minutes avec combats et changements de cible rapides : aucune erreur Lua (SC-003)
-- [ ] Aucun message parasite pendant cette session
-- [ ] Le chasseur n'a plus eu besoin d'ouvrir le menu de pistage (SC-002)
+- [x] Session de jeu de 30 minutes avec combats et changements de cible rapides : aucune erreur Lua (SC-003)
+- [x] Aucun message parasite pendant cette session
+- [x] Le chasseur n'a plus eu besoin d'ouvrir le menu de pistage (SC-002)
 
 ## 9. Après les relevés (T038)
 
-- [ ] Identifiants du talent renseignés : le repli de `HasTalent()` (modules/eligibility.lua) est retiré
+- [x] Identifiants du talent renseignés : le repli de `HasTalent()` (modules/eligibility.lua) est retiré
 - [ ] Un chasseur **sans** le talent reste inactif et silencieux (FR-005)
 
 ---
@@ -123,9 +123,15 @@ Contextes (O3, FR-004b, SC-006) : refaire les points « bête » et « changemen
 
 | # | Point de la checklist | Constat (message d'erreur, capture, contexte) |
 |---|---|---|
-| 1 | | |
-| 2 | | |
-| 3 | | |
+| 1 |T010.2|Je confirme que l'identifiant du talent est **24293**|
+| 2 |T010.4|*Changer de pistage de chasseur désactive bien un pistage de récolte actif (R6)* oui mais seulement manuellement. Si je cible une créature, le pistage ne change pas.|
+| 3 |||
+
+**Réponse (Copilot)**
+
+- **Remarque 1** : prise en compte. `24293` est dans `data.lua` et le repli provisoire du talent est retiré (T038).
+- **Remarque 2** : c'est le comportement voulu. Hors combat, un pistage de récolte est protégé (FR-021) : cibler une créature ne le remplace pas. En combat, il est remplacé puis rétabli à la fin. Le point R6 portait sur le fonctionnement du jeu (un seul pistage à la fois), qui est confirmé par votre changement manuel.
+- **Non testés, à faire plus tard** : connexion avec un non-chasseur ; mort-vivant, démon, géant et draconien sur de vraies cibles ; joueur ami ; mécanique, bestiole et totem sur de vraies cibles ; donjon, raid, champ de bataille ; chasseur sans le talent. La logique de ces cas est couverte par `/at test` (qui passe), mais pas la lecture réelle du type en jeu.
 
 ## Bilan
 
