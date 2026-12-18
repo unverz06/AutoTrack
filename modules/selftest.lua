@@ -8,6 +8,8 @@ ns.SelfTest = SelfTest
 
 local POLL_STEP = 0.1
 local POLL_MAX = 1
+-- Pause between two cases, so each change can be seen and the game has time to apply it.
+local CASE_DELAY = 2
 
 local counts
 
@@ -154,7 +156,7 @@ local function RunRealPhase()
     local Step
 
     local function Next()
-        After(POLL_STEP, Step)
+        After(CASE_DELAY, Step)
     end
 
     local function Fail(label, expected, got)

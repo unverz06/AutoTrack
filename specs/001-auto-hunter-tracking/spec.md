@@ -186,7 +186,7 @@ En tant que joueur, je saisis `/at test` et l'addon simule, l'un après l'autre,
 - **SC-005**: Un joueur peut désactiver l'addon en une seule commande (`/at off`) et régler sa touche de pause en moins de 30 secondes depuis le panneau d'options.
 - **SC-006**: Le comportement attendu est identique dans les quatre contextes : monde ouvert, donjon, raid et champ de bataille.
 - **SC-007**: Sur les cibles amicales, le pistage du joueur est conservé dans 100 % des cas.
-- **SC-008**: `/at test` parcourt tous les types de créature et affiche son récapitulatif en moins de 30 secondes, sans erreur Lua.
+- **SC-008**: `/at test` parcourt tous les types de créature et affiche son récapitulatif en moins de 60 secondes (environ 2 secondes par cas pour laisser le temps de voir chaque changement), sans erreur Lua.
 - **SC-009**: Après `/at test`, le pistage du joueur est identique à celui qu'il avait avant le test dans 100 % des cas.
 - **SC-010**: À la fin d'un combat, le pistage d'avant combat est rétabli en moins de 2 secondes dans 100 % des cas où le joueur n'a pas changé de pistage lui-même.
 - **SC-011**: Hors combat, un pistage de récolte actif n'est jamais remplacé par l'addon.

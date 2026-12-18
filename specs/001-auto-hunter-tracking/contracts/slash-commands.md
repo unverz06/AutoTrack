@@ -25,7 +25,7 @@ Les arguments sont insensibles à la casse et aux espaces autour.
 
 *Phase 1 — logique (instantanée, aucun changement de pistage)* : tous les cas de `TestCases` passent dans `Decide` / `DecideRestore` et sont comparés à l'attendu, y compris la protection du pistage de récolte hors combat, le remplacement en combat et la restauration de fin de combat. Une ligne par cas en échec ; un compteur pour les réussis.
 
-*Phase 2 — réelle (relecture toutes les 0,1 s, 1 s au maximum par cas)*
+*Phase 2 — réelle (2 s entre deux cas ; au sein d'un cas, relecture toutes les 0,1 s, 1 s au maximum)*
 1. Mémoriser le pistage « sort » actif (ou « aucun »).
 2. Pour chaque type de créature ayant un pistage (7), puis chaque type sans pistage utile (7), puis « cible amicale » et « cible morte » : construire un instantané avec `enabled = true`, `paused = false`, `inCombat = false` et sans pistage de récolte actif, appeler `Decide`, appliquer le résultat avec `SetTracking`, relire le pistage actif, comparer à l'attendu.
 3. Afficher à chaque cas : `réussi`, `pistage non disponible` (sort non appris, test continue) ou `échec` (avec attendu et obtenu).
