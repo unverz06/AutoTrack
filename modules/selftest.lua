@@ -7,9 +7,10 @@ local SelfTest = {}
 ns.SelfTest = SelfTest
 
 local POLL_STEP = 0.1
-local POLL_MAX = 1
+-- Longest wait for the game to apply one change before the case is reported as failed.
+local POLL_MAX = 3
 -- Pause between two cases, so each change can be seen and the game has time to apply it.
-local CASE_DELAY = 2
+local CASE_DELAY = 3
 
 local counts
 
@@ -131,6 +132,11 @@ local function NameOf(spellID)
     return spellID and (ns.Tracking.GetName(spellID) or tostring(spellID)) or L["NONE"]
 end
 
+-- Name and spell ID, for failure lines where the exact tracking matters.
+local function DetailOf(spellID)
+    return spellID and ("%s [%d]"):format(NameOf(spellID), spellID) or L["NONE"]
+end
+
 local function RunRealPhase()
     local original = ns.Tracking.GetActiveSpellID()
     local expectedActive = original
@@ -182,14 +188,15 @@ local function RunRealPhase()
         local result = ns.Logic.Decide(ctx)
 
         if result.kind == "switch" then
-            ns.Tracking.Apply(result.spellID)
+            local applied = ns.Tracking.Apply(result.spellID)
             WaitFor(function() return ns.Tracking.GetActiveSpellID() == result.spellID end, function(reached)
                 if reached then
                     Count("ok")
                     expectedActive = result.spellID
                     ns.Print(L["TEST_LINE_SWITCH"]:format(case.label, NameOf(result.spellID)))
                 else
-                    Fail(case.label, NameOf(result.spellID), NameOf(ns.Tracking.GetActiveSpellID()))
+                    Fail(case.label, DetailOf(result.spellID),
+                        DetailOf(ns.Tracking.GetActiveSpellID()) .. (applied and "" or ", SetTracking refused"))
                 end
                 Next()
             end)

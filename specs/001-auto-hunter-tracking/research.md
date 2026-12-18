@@ -66,7 +66,7 @@ Sources : warcraft.wiki.gg (API / Event / pages de sorts) et la branche `forever
 
 ## R7 — Délai global et coût du changement
 
-- **Decision**: Aucun délai artificiel entre deux changements en jeu normal. `/at test` relit le pistage actif toutes les 0,1 s après chaque changement, jusqu'à obtenir l'attendu ou 1 s au maximum, avec `C_Timer.After`, puis attend 2 s avant le cas suivant, à la demande du propriétaire du projet (pas d'`OnUpdate`, et pas de dépendance à l'événement `MINIMAP_UPDATE_TRACKING`, point O2).
+- **Decision**: Aucun délai artificiel entre deux changements en jeu normal. `/at test` relit le pistage actif toutes les 0,1 s après chaque changement, jusqu'à obtenir l'attendu ou 3 s au maximum, avec `C_Timer.After`, puis attend 3 s avant le cas suivant, à la demande du propriétaire du projet (pas d'`OnUpdate`, et pas de dépendance à l'événement `MINIMAP_UPDATE_TRACKING`, point O2).
 - **Statut**: Les pages wiki Forever des 7 sorts ne mentionnent aucun temps de recharge (alors que les versions Wrath indiquent 1,5 s). À valider en jeu.
 
 ## R8 — Cadre d'addon (TOC, options, commandes)

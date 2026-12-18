@@ -25,7 +25,7 @@ Approche technique (détails dans [research.md](./research.md)) :
 
 **Project Type**: Addon de jeu (un seul dossier, fichiers à la racine du dépôt)
 
-**Performance Goals**: Changement de pistage appliqué moins d'une seconde après la prise de cible (SC-001) ; `/at test` terminé en moins de 60 s, avec 2 s entre deux cas (SC-008)
+**Performance Goals**: Changement de pistage appliqué moins d'une seconde après la prise de cible (SC-001) ; `/at test` terminé en moins de 90 s, avec 3 s entre deux cas (SC-008)
 
 **Constraints**: Aucun `OnUpdate` ; aucune modification de frame Blizzard ; au plus un message de chat par changement ; fonctionne en combat
 
@@ -108,7 +108,7 @@ Au début du combat, l'adaptateur mémorise le `spellID` du pistage « sort » a
 
 ### `/at test`
 
-Phase 1 « logique » : tous les cas de `TestCases` passent dans `Decide` / `DecideRestore`, sans toucher au pistage du joueur. Phase 2 « réelle » : pour chaque type de créature (7 avec pistage, 7 sans) puis une cible amicale et une cible morte simulées, le test construit un instantané fictif, appelle la même `Decide`, applique réellement le résultat avec `SetTracking`, relit le pistage actif toutes les 0,1 s (`C_Timer.After`, 1 s au maximum, sans `OnUpdate`) jusqu'à obtenir l'attendu, puis attend 2 s avant le cas suivant et affiche une ligne : réussi, indisponible ou échec. Il construit son instantané avec `enabled = true`, `paused = false`, `inCombat = false` et sans pistage de récolte actif, pour ignorer l'état activé ou en pause. Il mémorise le pistage de départ (ou « aucun ») et le rétablit en fin de test, avec `ns.Tracking.Clear()` si c'était « aucun » ; il refuse de démarrer en combat, et s'arrête si le joueur change de pistage ou entre en combat. Comme il n'y a pas de tests hors jeu, c'est le garde-fou principal de la logique.
+Phase 1 « logique » : tous les cas de `TestCases` passent dans `Decide` / `DecideRestore`, sans toucher au pistage du joueur. Phase 2 « réelle » : pour chaque type de créature (7 avec pistage, 7 sans) puis une cible amicale et une cible morte simulées, le test construit un instantané fictif, appelle la même `Decide`, applique réellement le résultat avec `SetTracking`, relit le pistage actif toutes les 0,1 s (`C_Timer.After`, 3 s au maximum, sans `OnUpdate`) jusqu'à obtenir l'attendu, puis attend 3 s avant le cas suivant et affiche une ligne : réussi, indisponible ou échec. Il construit son instantané avec `enabled = true`, `paused = false`, `inCombat = false` et sans pistage de récolte actif, pour ignorer l'état activé ou en pause. Il mémorise le pistage de départ (ou « aucun ») et le rétablit en fin de test, avec `ns.Tracking.Clear()` si c'était « aucun » ; il refuse de démarrer en combat, et s'arrête si le joueur change de pistage ou entre en combat. Comme il n'y a pas de tests hors jeu, c'est le garde-fou principal de la logique.
 
 ### Réglages (`AutoTrackDB`)
 
