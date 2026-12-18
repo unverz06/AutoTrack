@@ -54,23 +54,16 @@ function Tracking.GetName(spellID)
     return Scan().nameBySpell[spellID]
 end
 
--- Turns the wanted spell tracking on and any other spell tracking off.
+-- Turns the wanted spell tracking on. The game replaces the previous spell tracking by
+-- itself: switching the old one off afterwards would cancel the new one too.
 function Tracking.Apply(spellID)
     if not (C_Minimap and C_Minimap.SetTracking) then return false end
-    local scan = Scan()
-    local index = scan.indexBySpell[spellID]
+    local index = Scan().indexBySpell[spellID]
     if not index then return false end
 
     applying = true
     ns.state.lastAppliedSpellID = spellID
     local ok = pcall(C_Minimap.SetTracking, index, true)
-    if ok then
-        for otherID in pairs(scan.activeBySpell) do
-            if otherID ~= spellID then
-                pcall(C_Minimap.SetTracking, scan.indexBySpell[otherID], false)
-            end
-        end
-    end
     applying = false
     return ok
 end

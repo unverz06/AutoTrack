@@ -62,7 +62,7 @@ Sources : warcraft.wiki.gg (API / Event / pages de sorts) et la branche `forever
 - **Decision**: Est un « pistage de récolte » tout pistage qui a un `spellID` (champ nilable de `GetTrackingInfo`) et dont le `spellID` n'est pas l'un des 7 pistages de chasseur. Les filtres statiques de la minimap (points d'intérêt de quêtes, banquiers, etc.) n'ont pas de `spellID` et sont toujours ignorés. L'implémentation s'appuie sur la présence du `spellID` plutôt que sur la valeur du champ `type`, dont les valeurs exactes ne sont pas documentées pour Forever.
 - **Statut**: Vérifié pour la structure de `GetTrackingInfo` ; wiki : « Only one form of tracking can be active at a time » sur les sorts de pistage Forever.
 - **Rationale**: Évite de traiter un filtre de minimap comme un pistage à protéger.
-- **À valider en jeu**: que changer vers un pistage de chasseur désactive bien le pistage de récolte actif. Par sécurité, l'adaptateur désactive explicitement tout autre pistage « sort » actif après activation du pistage voulu.
+- **À valider en jeu**: que changer vers un pistage de chasseur désactive bien le pistage de récolte actif. **Constaté en jeu (`/at test`)** : le jeu remplace lui-même l'ancien pistage ; désactiver ensuite l'ancien annule aussi le nouveau. `Apply` active donc uniquement le pistage voulu, sans désactiver les autres.
 
 ## R7 — Délai global et coût du changement
 
