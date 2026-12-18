@@ -81,8 +81,8 @@ Hors combat, sans pistage de récolte actif :
 Contextes (O3, FR-004b, SC-006) : refaire les points « bête » et « changement en combat » dans :
 
 - [x] Monde ouvert
-- [ ] Donjon
-- [ ] Raid
+- [ ] Donjon (KO constaté, voir remarque 3 et diagnostic ci-dessous)
+- [ ] Raid (probablement KO aussi)
 - [ ] Champ de bataille (joueurs ennemis = humanoïdes hostiles)
 
 ## 6. Commandes, options, message (US4, T027)
@@ -125,9 +125,15 @@ Contextes (O3, FR-004b, SC-006) : refaire les points « bête » et « changemen
 |---|---|---|
 | 1 |T010.2|Je confirme que l'identifiant du talent est **24293**|
 | 2 |T010.4|*Changer de pistage de chasseur désactive bien un pistage de récolte actif (R6)* oui mais seulement manuellement. Si je cible une créature, le pistage ne change pas.|
-| 3 |||
+| 3 |US2, T018|KO Donjon et probablement raid également|
 
 **Réponse (Copilot)**
+
+- **Remarque 3 (donjon KO)** : hypothèse principale, à confirmer. La documentation Forever indique que `UnitCreatureType` renvoie une **valeur secrète** quand l'unité n'est ni un joueur ni dans le groupe ou le raid, sur les cartes soumises aux restrictions d'addons (le type « Map » : donjons, raids, champs de bataille). L'addon traite alors le type comme inconnu et ne change rien, par prudence. Si c'est confirmé, aucun addon ne peut lire le type de créature à cet endroit (le nom, le GUID et l'identifiant de créature sont restreints de la même façon) : c'est une limite de Blizzard, pas un bug.
+  - **Diagnostic à lancer en donjon, avec une créature hostile ciblée**, une ligne à la fois dans le chat :
+    `/run local _,t=UnitCreatureType("target");print("type:",issecretvalue(t) and "SECRET" or t,"identity secret:",C_Secrets.ShouldUnitIdentityBeSecret("target"))`
+    `/run for i=0,5 do print(i,C_RestrictedActions.GetAddOnRestrictionState(i))end`
+  - **Résultat attendu si l'hypothèse est vraie** : `type: SECRET identity secret: true`, et l'état 4 (Map) à `2` (actif). Notez les deux lignes de résultat dans le tableau ci-dessus.
 
 - **Remarque 1** : prise en compte. `24293` est dans `data.lua` et le repli provisoire du talent est retiré (T038).
 - **Remarque 2** : c'est le comportement voulu. Hors combat, un pistage de récolte est protégé (FR-021) : cibler une créature ne le remplace pas. En combat, il est remplacé puis rétabli à la fin. Le point R6 portait sur le fonctionnement du jeu (un seul pistage à la fois), qui est confirmé par votre changement manuel.

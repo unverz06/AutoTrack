@@ -99,5 +99,5 @@ Sources : warcraft.wiki.gg (API / Event / pages de sorts) et la branche `forever
 |---|---|---|
 | O1 | Identifiants du talent « Improved Tracking » sur Forever | **Résolu** : 24293 |
 | O2 | `SetTracking` en combat et événement `MINIMAP_UPDATE_TRACKING` pour les changements par addon | **Résolu** : le changement en combat et la restauration fonctionnent ; un changement manuel en combat annule bien la restauration |
-| O3 | Type de créature lisible en donjon, raid et champ de bataille | **Partiel** : validé en monde ouvert ; donjon, raid et champ de bataille restent à tester |
+| O3 | Type de créature lisible en donjon, raid et champ de bataille | **Partiel** : validé en monde ouvert ; **KO en donjon** (raid probablement aussi), valeur secrète suspectée (`SecretWhenUnitIdentityRestricted`, carte restreinte), diagnostic en cours dans validation.md |
 | O4 | Valeur exacte du TOC Interface de Forever | **Résolu** : 16001 |
